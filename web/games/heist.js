@@ -1,77 +1,106 @@
-import {h, css, strip, canvas, loop} from '/lib.js';
+import {h, css, strip, canvas, loop, changed} from '/lib.js';
+import {clamp, follow, ease, layer, glow, grain, vignette, particles, shaker, pal, badge, sfx, press, dial, flash, calm} from '/fx.js';
+// The look: a museum at midnight. Everything is ink blue until the torch touches it, and then it is marble, walnut and gold.
+const FONT = '"Avenir Next Condensed","DIN Condensed","Arial Narrow",ui-rounded,system-ui,sans-serif';
 css('heist', `
-.heist { background:#0d0f1c; color:#f5edd6 } .heist canvas { position:absolute; inset:0; width:100%; height:100% }
-.heist .top { position:absolute; left:3vw; right:3vw; top:2.6vh; display:flex; justify-content:space-between; align-items:baseline; font-size:1.7vw; gap:2vw } .heist .top b { font-size:3vw; font-weight:900 }
-.heist .top span:last-child { font-size:3.4vw; font-weight:900; font-variant-numeric:tabular-nums }
-.heist .big { position:absolute; left:10vw; right:10vw; top:34vh; text-align:center; font-size:5.4vw; line-height:1.05; font-weight:900; text-shadow:0 0 1.5vw #0d0f1c,0 0 1.5vw #0d0f1c } .heist .big small { display:block; font-size:1.9vw; margin-top:1.6vh; line-height:1.3 }
-.hp { height:100%; background:#0d0f1c; color:#f5edd6; display:grid; grid-template:auto minmax(0,1.15fr) minmax(0,1fr) / 1fr 1fr }
-.hp .say { grid-column:1/3; padding:9px 14px; font-size:17px; min-height:42px; background:#1c2140; text-align:center } .hp .say.hot { background:#ffd34d; color:#0d0f1c } .hp .say.loud { background:#b03a2e }
-.hp canvas { grid-column:1/3; width:100%; height:100%; display:block } .hp .watch { grid-column:1/3; display:grid; place-content:center; text-align:center; font-size:29px; padding:20px; line-height:1.15; text-wrap:balance }
-.hp .pad { position:relative; background:#171b33; touch-action:none; overflow:hidden } .hp .act { border-radius:0; background:#ffd34d; color:#0d0f1c; font-size:22px; height:100%; touch-action:none } .hp .act:disabled { background:#2a3058; color:#aab0d6 }
-@media (orientation:landscape) { .hp { grid-template:auto 1fr / 1fr 1.3fr .7fr } .hp .say { grid-column:1/4 } .hp canvas,.hp .watch { grid-column:2; grid-row:2 } .hp .pad { grid-column:1; grid-row:2 } .hp .act { grid-column:3; grid-row:2 } }
+.heist { background:#070a16; color:#f7edd2; font-family:${FONT} } .heist>canvas { position:absolute; inset:0; width:100%; height:100% }
+.heist .top { position:absolute; left:3vw; right:11vw; top:2vh; height:7.4vh; display:flex; align-items:center; gap:2.2vw; font-size:2vw; font-weight:700 } .heist .top>* { display:flex; align-items:center; gap:.7vw; white-space:nowrap } .heist .top b { font-size:3vw; font-weight:900 } .heist .top i { width:3.8vw; height:3.8vw }
+.heist .gems { gap:.3vw !important } .heist .gems s { width:1.35vw; height:1.6vw; background:linear-gradient(135deg,#d8fffb 30%,#48d9d0 50%,#16918d); clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%) } .heist .gems s.gone { background:#39415f }
+.heist .clock { position:absolute; right:2.6vw; top:1.6vh; font-size:2.9vw; --ring:#ffd34d; --back:#131a33; --hot:#ff6a58 }
+.heist .big { position:absolute; left:0; right:0; top:27vh; padding:4vh 9vw; text-align:center; font-size:7.4vw; line-height:1; font-weight:900; background:linear-gradient(90deg,#070a1600,#070a16f2 22% 78%,#070a1600); animation:hst-in .5s cubic-bezier(.3,1.4,.5,1) } .heist .big:empty { display:none } .heist .big small { display:block; font-size:2.5vw; font-weight:700; margin-top:2vh; line-height:1.25; text-wrap:balance; color:#ffe7a6 } .heist .big i { display:block; width:15vh; height:15vh; margin:0 auto 1.6vh }
+@keyframes hst-in { from { transform:scaleY(0) } } .heist .strip { font-family:ui-rounded,system-ui,sans-serif }
+.hp { height:100%; background:#070a16; color:#f7edd2; font-family:${FONT}; display:grid; grid-template:auto minmax(0,1.15fr) minmax(0,1fr) / 1fr 1fr }
+.hp .say { grid-column:1/3; padding:10px 14px; font-size:21px; font-weight:700; min-height:48px; background:#16203f; text-align:center; transition:background .15s } .hp .say.hot { background:#ffd34d; color:#0d0f1c } .hp .say.loud { background:#c5382a; color:#fff }
+.hp canvas:not(.pal) { grid-column:1/3; width:100%; height:100%; display:block } .hp .watch { grid-column:1/3; display:grid; place-content:center; justify-items:center; gap:14px; text-align:center; font-size:32px; font-weight:800; padding:20px; line-height:1.1; text-wrap:balance; background:radial-gradient(circle at 50% 40%,#4a4122,#0c1022 68%) } .hp .watch i { width:150px; height:150px }
+.hp .pad { position:relative; background:radial-gradient(circle at 50% 60%,#26345f,#111a35 70%); touch-action:none; overflow:hidden } .hp .act { border-radius:0; background:radial-gradient(circle at 50% 35%,#ffe788,#ffc02e); color:#0d0f1c; font:900 29px/1.05 ${FONT}; height:100%; touch-action:none; box-shadow:inset 0 -9px 0 #b57c10 } .hp .act:disabled { background:#1d2747; color:#aab6dc; box-shadow:none }
+@media (orientation:landscape) { .hp { grid-template:auto 1fr / 1fr 1.3fr .7fr } .hp .say { grid-column:1/4 } .hp canvas:not(.pal),.hp .watch { grid-column:2; grid-row:2 } .hp .pad { grid-column:1; grid-row:2 } .hp .act { grid-column:3; grid-row:2 } }
+@media (prefers-reduced-motion:reduce) { .heist .big { animation:none } }
 `);
-const wall = (map, x, y) => map[Math.floor(y)]?.[Math.floor(x)] !== '.';
-function gem(g, x, y, r) { g.fillStyle = '#5ce0d8'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .8, y); g.lineTo(x, y + r); g.lineTo(x - r * .8, y); g.fill(); g.fillStyle = '#d8fffb'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .3, y); g.lineTo(x - r * .8, y); g.fill(); }
-function face(g, x, y, r, c, mask) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (mask) { g.fillStyle = '#0d0f1c'; g.fillRect(x - r * .95, y - r * .45, r * 1.9, r * .6); } g.fillStyle = '#fff'; for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * r * .38, y - r * .15, r * .2, 0, 7); g.fill(); } }
+const wall = (map, x, y) => map[Math.floor(y)]?.[Math.floor(x)] !== '.', solid = (map, x, y) => map[y]?.[x] === '#', rnd = i => ((Math.sin(i * 78.2) * 5371.7) % 1 + 1) % 1;
+function gem(g, x, y, r) { const P = (c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([a, b]) => g.lineTo(x + a * r, y + b * r)); g.fill(); }; P('#0c5f63', [-.92, -.28], [-.5, -.82], [.5, -.82], [.92, -.28], [0, 1.05]); P('#48d9d0', [-.8, -.28], [-.44, -.7], [.44, -.7], [.8, -.28], [0, .9]); P('#1ba39d', [.3, -.28], [.8, -.28], [0, .9]); P('#d8fffb', [-.44, -.7], [.1, -.7], [-.3, -.28], [-.8, -.28]); P('#a4f5ee', [-.3, -.28], [.3, -.28], [0, .9]); }
+// The building, painted once per size, in tiles. `lit` is with the lights on.
+const museum = (map, exits, lit) => (g, W) => {
+  const u = W / 26; g.scale(u, u); const c = lit ? {a: '#efe0ba', b: '#dcc794', top: '#8c5f38', top2: '#6d4526', face: '#c79a62', base: '#4c2d18', line: 'rgba(120,80,30,.22)', rug: '#a32638', trim: '#e9bf5f'} : {a: '#182444', b: '#13203d', top: '#33426f', top2: '#27345c', face: '#1c2850', base: '#0a1026', line: 'rgba(140,170,255,.06)', rug: '#2b1f47', trim: '#4a4a78'};
+  g.fillStyle = c.a; g.fillRect(0, 0, 26, 14); for (let y = 0; y < 14; y++) for (let x = 0; x < 26; x++) { g.fillStyle = (x + y) % 2 ? c.a : c.b; g.fillRect(x, y, 1, 1); if (lit) { g.strokeStyle = 'rgba(150,110,60,.18)'; g.lineWidth = .03; g.beginPath(); g.moveTo(x + rnd(x * 7 + y), y); g.quadraticCurveTo(x + rnd(x + y * 3), y + .5, x + rnd(x * 3 + y * 5), y + 1); g.stroke(); } }
+  g.fillStyle = c.trim; g.fillRect(1, 6.05, 24, 1.9); g.fillStyle = c.rug; g.fillRect(1, 6.17, 24, 1.66); g.strokeStyle = c.trim; g.globalAlpha = .55; g.lineWidth = .05; for (let x = 1.6; x < 25; x += 1.2) { g.beginPath(); g.moveTo(x, 6.6); g.lineTo(x + .4, 7); g.lineTo(x, 7.4); g.lineTo(x - .4, 7); g.closePath(); g.stroke(); } g.globalAlpha = 1;
+  map.forEach((r, y) => [...r].forEach((k, x) => { if (k === '#' && !solid(map, x, y + 1) && y < 13) { const v = g.createLinearGradient(0, y + 1, 0, y + 1.7); v.addColorStop(0, lit ? 'rgba(70,40,10,.42)' : 'rgba(0,0,12,.6)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(x, y + 1, 1, .7); } }));
+  map.forEach((r, y) => [...r].forEach((k, x) => { if (k !== '#') return; g.fillStyle = c.top; g.fillRect(x - .01, y - .01, 1.02, 1.02); g.fillStyle = c.top2; if ((x + y) % 2) g.fillRect(x, y, 1, 1); if (!solid(map, x, y + 1) && y < 13) { g.fillStyle = c.face; g.fillRect(x - .01, y + .42, 1.02, .6); g.fillStyle = c.base; g.fillRect(x - .01, y + .9, 1.02, .12); g.fillStyle = c.trim; g.fillRect(x - .01, y + .4, 1.02, .06);
+    if ((x * 5 + y) % 4 === 1 && solid(map, x - 1, y) && solid(map, x + 1, y)) { g.fillStyle = c.trim; g.fillRect(x + .16, y + .49, .68, .38); g.fillStyle = lit ? ['#3f7fa8', '#b5533c', '#4f8a5b', '#d9a03c'][(x + y) % 4] : '#22305c'; g.fillRect(x + .21, y + .53, .58, .3); } } }));
+  g.strokeStyle = lit ? 'rgba(255,235,190,.6)' : 'rgba(150,175,255,.35)'; g.lineWidth = .055; g.beginPath(); map.forEach((r, y) => [...r].forEach((k, x) => { if (k !== '#') return; if (y && !solid(map, x, y - 1)) { g.moveTo(x, y); g.lineTo(x + 1, y); } if (x && !solid(map, x - 1, y)) { g.moveTo(x, y); g.lineTo(x, y + 1); } if (x < 25 && !solid(map, x + 1, y)) { g.moveTo(x + 1, y); g.lineTo(x + 1, y + 1); } })); g.stroke();
+  for (const [x, y] of exits) { const s = x < 13 ? -1 : 1; g.fillStyle = lit ? '#1f8a55' : '#12573c'; g.fillRect(x - .5, y - .95, 1, 1.9); g.fillStyle = '#2fd083'; g.beginPath(); g.roundRect(x - .46, y - .3, .92, .6, .08); g.fill(); g.fillStyle = '#04291a'; g.font = `900 .46px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXIT', x, y + .02); g.beginPath(); for (const k of [-.62, .62]) { g.moveTo(x + s * .3, y + k); g.lineTo(x - s * .15, y + k - .17); g.lineTo(x - s * .15, y + k + .17); } g.fillStyle = '#8ff5c2'; g.fill(); }
+};
+const stand = (g, l, T, lit) => { g.fillStyle = 'rgba(0,0,8,.4)'; g.beginPath(); g.ellipse(l.x + .06, l.y + .36, .46, .2, 0, 0, 7); g.fill(); g.fillStyle = lit ? '#7d2438' : '#2c2148'; g.beginPath(); g.ellipse(l.x, l.y + .26, .44, .22, 0, 0, 7); g.fill(); g.fillStyle = lit ? '#a93850' : '#3e3166'; g.beginPath(); g.ellipse(l.x, l.y + .17, .4, .19, 0, 0, 7); g.fill(); };
+
 export function screen(root, api) {
-  root.className = 'heist'; const {g, fit} = canvas(root), left = h('span'), clock = h('span'), big = h('div', 'big'), bar = h('div'); root.append(h('div', 'top', left, clock), big, bar);
-  let S = null, pings = [], pops = [], gx = 13, gy = 6.5, gf = 0, step = 0;
+  root.className = 'heist'; const {g, fit} = canvas(root, 1.5), face = h('i'), name = h('b'), night = h('span'), gems = h('div', 'gems'), nabbed = h('span'), clock = dial('clock'), big = h('div', 'big'), bar = h('div'), fx = sfx(api), bits = particles(200), shake = shaker(calm);
+  root.append(h('div', 'top', h('div', '', face, name), night, gems, nabbed), clock.el, big, bar);
+  let S = null, pings = [], pops = [], gx = 13, gy = 6.5, gf = 0, walk = 0, lamp = 0; const yaw = new Map(), over = layer((q, W, H) => { const v = q.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .62); v.addColorStop(0, '#0e1630'); v.addColorStop(1, '#05070f'); q.fillStyle = v; q.fillRect(0, 0, W, H); vignette(q, W, H, .6); grain(q, W, H, .08); });
+  let dark = null, lit = null;
+  const who = id => S?.ps.find(p => p.id === id);
   const stop = loop((T, dt) => {
-    const [W, H] = fit(); g.fillStyle = '#0d0f1c'; g.fillRect(0, 0, W, H); if (!S) return;
-    const u = Math.min(W * .94 / 26, H * .715 / 14), k = Math.min(1, dt * 18); gx += (S.g[0] - gx) * k; gy += (S.g[1] - gy) * k; gf += Math.atan2(Math.sin(S.g[2] - gf), Math.cos(S.g[2] - gf)) * k;
-    g.translate((W - u * 26) / 2, H * .115); g.scale(u, u);
-    g.fillStyle = S.lights ? '#e9d9a8' : '#1a1f3a'; g.fillRect(0, 0, 26, 14);
-    g.save(); g.beginPath(); g.rect(0, 0, 26, 14); g.clip();
-    if (!S.lights) {                                             // torch beam, stopped by walls
-      const [len, half] = S.beam, glow = g.createRadialGradient(gx, gy, .3, gx, gy, len); glow.addColorStop(0, '#fff0b0'); glow.addColorStop(1, '#ffd34d55'); g.fillStyle = glow; g.beginPath(); g.moveTo(gx, gy);
-      for (let i = 0; i <= 60; i++) { const a = gf - half + half * 2 * i / 60, c = Math.cos(a), s = Math.sin(a); let d = 0; while (d < len && !wall(S.map, gx + c * d, gy + s * d)) d += .08; g.lineTo(gx + c * d, gy + s * d); } g.fill();
+    const [W, H] = fit(); over(g, W, H); if (!S) return; dark ??= layer(museum(S.map, S.exits, false)); lit ??= layer(museum(S.map, S.exits, true));
+    const u = Math.min(W * .95 / 26, H * .735 / 14), sp = Math.hypot(S.g[0] - gx, S.g[1] - gy), k = 1 - Math.exp(-18 * dt); gx += (S.g[0] - gx) * k; gy += (S.g[1] - gy) * k; gf += Math.atan2(Math.sin(S.g[2] - gf), Math.cos(S.g[2] - gf)) * k; walk = sp > .012 ? walk + dt * 15 : 0; lamp = follow(lamp, S.lights ? 1 : 0, S.lights ? 30 : 5, dt);
+    g.save(); g.translate((W - u * 26) / 2, H * .112); g.scale(u, u); shake.apply(g, dt); g.fillStyle = '#000'; g.globalAlpha = .5; g.fillRect(-.18, -.05, 26.36, 14.4); g.globalAlpha = 1; dark(g, 26, 14); g.save(); g.beginPath(); g.rect(0, 0, 26, 14); g.clip();
+    const [len, half] = S.beam, cast = (wide, far) => { g.beginPath(); g.moveTo(gx, gy); for (let i = 0; i <= 64; i++) { const a = gf - wide + wide * 2 * i / 64, c = Math.cos(a), s = Math.sin(a); let d = 0; while (d < far && !wall(S.map, gx + c * d, gy + s * d)) d += .09; d = Math.min(far, d + .42); g.lineTo(gx + c * d, gy + s * d); } g.closePath(); };
+    if (lamp > .01) { g.globalAlpha = lamp; lit(g, 26, 14); g.globalAlpha = 1; }
+    if (lamp < .9) {                                        // the torch shows the real colours, and walls stop it
+      g.save(); g.beginPath(); g.arc(gx, gy, 1.05, 0, 7); g.clip(); g.globalAlpha = .55; lit(g, 26, 14); g.restore();
+      g.save(); cast(half, len); g.clip(); lit(g, 26, 14); const v = g.createRadialGradient(gx, gy, .4, gx, gy, len); v.addColorStop(0, 'rgba(255,236,150,.55)'); v.addColorStop(.35, 'rgba(255,214,110,.16)'); v.addColorStop(.72, 'rgba(24,22,40,.32)'); v.addColorStop(1, 'rgba(12,16,38,.78)'); g.fillStyle = v; g.fillRect(gx - len, gy - len, len * 2, len * 2); g.restore();
+      g.save(); g.globalCompositeOperation = 'lighter'; cast(half * 1.16, len * .96); const w = g.createRadialGradient(gx, gy, 0, gx, gy, len); w.addColorStop(0, 'rgba(255,214,110,.3)'); w.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = w; g.fill(); g.restore(); glow(g, gx, gy, 2.1, '#ffcf6b', .5);
     }
-    for (const [x, y] of S.exits) { g.fillStyle = '#2f9e63'; g.beginPath(); g.roundRect(x - .5, y - .9, 1, 1.8, .15); g.fill(); g.fillStyle = '#fff'; g.font = '900 .36px ui-rounded,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXIT', x, y); }
-    g.fillStyle = S.lights ? '#7b6a4c' : '#3a4172'; S.map.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') g.fillRect(x, y, 1.02, 1.02); }));
-    for (const l of S.loot) { if (l.s === 'here') gem(g, l.x, l.y + Math.sin(T * 3 + l.x) * .05, .38); else { g.strokeStyle = '#5ce0d8'; g.globalAlpha = .35; g.lineWidth = .06; g.strokeRect(l.x - .3, l.y - .3, .6, .6); g.globalAlpha = 1; } }
-    for (const p of S.seen) { face(g, p.x, p.y, .38, p.c, true); if (p.carry) gem(g, p.x + .4, p.y - .4, .25); }
-    pings = pings.filter(p => (p.t += dt) < 1); for (const p of pings) { g.strokeStyle = '#ff7a6b'; g.globalAlpha = 1 - p.t; g.lineWidth = .09; for (const r of [.3, .75]) { g.beginPath(); g.arc(p.x, p.y, r + p.t * .8, 0, 7); g.stroke(); } g.globalAlpha = 1; }
-    const guard = S.ps.find(p => p.id === S.guard); face(g, gx, gy, .46, guard?.c || '#fff'); g.fillStyle = '#26315f'; g.beginPath(); g.ellipse(gx, gy - .38, .5, .2, 0, 0, 7); g.fill(); g.fillStyle = '#ffd34d'; g.beginPath(); g.arc(gx, gy - .42, .1, 0, 7); g.fill();
-    g.restore();
-    pops = pops.filter(p => (p.t += dt) < 1.6); for (const p of pops) { g.font = '900 .9px ui-rounded,system-ui'; g.textAlign = 'center'; g.lineWidth = .2; g.strokeStyle = '#0d0f1c'; g.fillStyle = '#ffd34d'; g.strokeText(p.text, p.x, p.y - p.t); g.fillText(p.text, p.x, p.y - p.t); }
+    for (const [x, y] of S.exits) glow(g, x, y, 1.9, '#2fd083', .45 + .12 * Math.sin(T * 2));
+    for (const l of S.loot) { stand(g, l, T, S.lights); if (l.s === 'here') { const b = Math.sin(T * 2.4 + l.x) * .05; glow(g, l.x, l.y - .28, 1.05, '#48d9d0', .55); gem(g, l.x, l.y - .24 + b, .4); const q = (T * .7 + l.x * .37) % 2.4; if (q < .4) { g.save(); g.translate(l.x + .16, l.y - .5 + b); g.rotate(q * 3); const z = Math.sin(q / .4 * 3.14) * .3; g.fillStyle = '#fff'; g.fillRect(-z, -.025, z * 2, .05); g.fillRect(-.025, -z, .05, z * 2); g.restore(); } } else { g.strokeStyle = '#8c9bd0'; g.globalAlpha = .75; g.lineWidth = .06; g.setLineDash([.12, .09]); g.beginPath(); g.moveTo(l.x, l.y - .5); g.lineTo(l.x + .3, l.y - .22); g.lineTo(l.x, l.y + .1); g.lineTo(l.x - .3, l.y - .22); g.closePath(); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } }
+    pings = pings.filter(p => (p.t += dt) < 1.25); for (const p of pings) { const q = p.t / 1.25; glow(g, p.x, p.y, 1.7, '#ff4a3a', .6 * (1 - q)); g.globalAlpha = 1 - q; g.strokeStyle = '#ff7a66'; for (const r of [0, .3]) { g.lineWidth = .12 * (1 - q); g.beginPath(); g.arc(p.x, p.y, .3 + ease.out(q - r * .4) * 1.35 * (1 - r * .3), 0, 7); g.stroke(); } g.fillStyle = '#ffd0c4'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(p.x + s * .13, p.y + s * .1, .09, .16, .3, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    const guard = who(S.guard), all = S.seen.map(p => ({p, y: p.y})); all.push({y: gy}); all.sort((a, b) => a.y - b.y);
+    for (const {p} of all) if (p) { const was = yaw.get(p.id); let f = was?.f ?? 1.57; if (was && Math.hypot(p.x - was.x, p.y - was.y) > .02) f = Math.atan2(p.y - was.y, p.x - was.x); if (!was || was.x !== p.x || was.y !== p.y) yaw.set(p.id, {x: p.x, y: p.y, f}); pal(g, p.x, p.y + .36, .42, p.c, {t: T, seed: p.id, yaw: f, hat: 'thief', mood: 'scared', walk: T * 16}); if (p.carry) { glow(g, p.x + .4, p.y - .5, .8, '#48d9d0', .7); gem(g, p.x + .42, p.y - .5, .27); } g.font = `900 .62px ${FONT}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = .16; g.strokeStyle = '#070a16'; g.strokeText(p.n, p.x, p.y - .8); g.fillStyle = '#fff'; g.fillText(p.n, p.x, p.y - .8); }
+      else { const c = Math.cos(gf), s = Math.sin(gf), torch = () => { g.save(); g.translate(gx + c * .5, gy - .06 + s * .34); g.rotate(Math.atan2(s * .8, c)); g.fillStyle = '#0a0f20'; g.fillRect(-.3, -.09, .42, .18); g.fillStyle = '#ffd34d'; g.fillRect(.1, -.13, .13, .26); g.restore(); glow(g, gx + c * .74, gy - .06 + s * .5, .5, '#fff3c0', .9); }; if (s < 0) torch(); pal(g, gx, gy + .42, .54, guard?.c || '#ffffff', {t: T, yaw: gf, hat: 'guard', mood: S.seen.length ? 'angry' : pings.length ? 'wow' : 'ok', walk}); if (s >= 0) torch(); }
+    bits.draw(g, dt); g.restore();
+    if (S.lights) for (const x of [1, 25]) glow(g, x, .6, 2.4 + Math.sin(T * 20) * .5, '#ff3b2f', .85);
+    pops = pops.filter(p => (p.t += dt) < 2); pops.forEach(p => { const q = ease.back(p.t * 5); g.save(); g.globalAlpha = clamp((2 - p.t) * 3); g.translate(clamp(p.x, 3.4, 22.6), Math.max(1.3, p.y - .9 - ease.out(p.t) * .8)); g.rotate(p.r); g.scale(q, q); g.font = `900 1.25px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = .32; g.strokeStyle = '#070a16'; g.strokeText(p.text, 0, 0); g.fillStyle = p.c; g.fillText(p.text, 0, 0); g.restore(); }); g.restore();
   });
+  const pop = (x, y, c, r, text) => { while (pops.some(p => Math.abs(p.y - y) < 1.4 && Math.abs(p.x - x) < 9)) y += 1.5; pops.push({x, y: Math.min(y, 13), t: 0, c, r, text}); };
   let key = '';
   return {
     update(s) {
-      S = s; const gn = s.ps.find(p => p.id === s.guard)?.n, k = [s.phase, s.round].join();
-      left.replaceChildren(h('b', '', `${gn} is on guard`), `  Night ${s.round} of ${s.rounds} · ${s.stolen}/${s.loot.length} jewels gone · ${s.caught} caught`); clock.textContent = s.phase === 'play' ? Math.ceil(s.timer) : '';
-      if (k !== key) { key = k; if (s.phase === 'brief') { gx = s.g[0]; gy = s.g[1]; } big.replaceChildren(...(s.phase === 'brief' ? [`${gn}, guard the jewels!`, h('small', '', 'Everyone else: look at your phone. Run and the guard sees your footsteps. Sneak and nobody knows.')] : s.phase === 'tally' ? [`${s.stolen} stolen, ${s.caught} caught`] : [])); }
-      strip(bar, s.ps, p => p.id === s.guard ? 'guard' : '', p => p.id === s.guard);
+      S = s; const gd = who(s.guard), gn = gd?.n, k = [s.phase, s.round].join();
+      if (changed(name, [gn, gd?.c, s.round, s.rounds])) { name.textContent = `${gn} is on guard`; face.replaceChildren(badge(gd?.c || '#888888', 64, {hat: 'guard'})); night.textContent = `Night ${s.round} of ${s.rounds}`; } if (changed(gems, [s.stolen, s.loot.length])) { gems.setAttribute('aria-label', `${s.stolen} of ${s.loot.length} jewels gone`); gems.replaceChildren(...s.loot.map((_, i) => h('s', i < s.loot.length - s.stolen ? '' : 'gone')), h('span', '', ` ${s.stolen} stolen`)); } const n = `${s.caught} caught`; if (nabbed.textContent !== n) nabbed.textContent = n; clock.set(s.phase === 'play' ? Math.ceil(s.timer) : null);
+      if (k !== key) { key = k; if (s.phase === 'brief') { gx = s.g[0]; gy = s.g[1]; yaw.clear(); } big.replaceChildren(...(s.phase === 'brief' ? [h('i', '', badge(gd?.c || '#888888', 150, {hat: 'guard', mood: 'angry'})), `${gn}, guard the jewels!`, h('small', '', 'Everyone else: look at your phone. Run and the guard sees your footsteps. Sneak and nobody knows.')] : s.phase === 'tally' ? [`${s.stolen} stolen, ${s.caught} caught`] : [])); if (s.phase !== 'play') { big.style.animation = 'none'; big.offsetWidth; big.style.animation = ''; } }
+      strip(bar, s.ps, p => p.id === s.guard ? 'guard' : '', p => p.id === s.guard, {hat: 'thief', mood: p => p.on ? p.id === s.guard ? 'angry' : 'sly' : 'sleepy'});
     },
     event(e) {
       if (e.k === 'ping') { pings.push({x: e.x, y: e.y, t: 0}); api.tone(150, 90, .06, 'sine', .15); }
-      if (e.k === 'caught') { pops.push({x: e.x, y: e.y, t: 0, text: 'Nabbed!'}); api.tone(700, 200, .4, 'square', .12); }
-      if (e.k === 'stolen') { const p = S?.ps.find(p => p.id === e.id); pops.push({x: 13, y: 7.5, t: 0, text: `${p?.n} got away with one!`}); [600, 800, 1100].forEach((f, i) => api.tone(f, f, .12, 'triangle', .2, i * .09)); }
-      if (e.k === 'grab') api.tone(1200, 1500, .15); if (e.k === 'lights') api.tone(300, 320, .3, 'square', .1);
-    }, stop};
+      if (e.k === 'caught') { const p = who(e.id); pop(e.x, Math.max(2.4, e.y), '#ffd34d', -.05, `${p?.n || 'Thief'} nabbed!`); bits.emit({x: e.x, y: e.y, n: 26, color: ['#ffd34d', '#ffffff', p?.c || '#ff7a66'], shape: 'star', speed: 7, life: .9, size: .3, drag: 3}); shake.hit(.28); flash(root, '#ffd34d', .28); api.tone(700, 200, .4, 'square', .12); fx.thud(); }
+      if (e.k === 'stolen') { const p = who(e.id); pop(13, 4, '#7df3ea', .02, `${p?.n} got away with one!`); fx.coin(); [600, 800, 1100].forEach((f, i) => api.tone(f, f, .12, 'triangle', .2, i * .09)); }
+      if (e.k === 'grab') { api.tone(1200, 1500, .15); fx.ding(); } if (e.k === 'lights') { flash(root, '#fff3c0', .7, 500); api.tone(300, 320, .3, 'square', .1); fx.thud(); } if (e.k === 'brief') fx.gong(); if (e.k === 'go') fx.whoosh();
+    }, stop() { stop(); S = null; }};
 }
 export function phone(root, api) {
   const say = h('p', 'say'), map = h('div'), watch = h('div', 'watch'), pad = h('div', 'pad'), act = h('button', 'act'); act.type = 'button'; map.style.display = 'contents';
-  const box = h('div', 'hp', say, map, watch, pad, act), cv = canvas(map); root.append(box); const un = api.stick(pad);
-  act.onpointerdown = e => { e.preventDefault(); api.send({t: 'd'}); };
-  let S = null, x = 0, y = 0;
-  const stop = loop((T, dt) => {
-    if (!S || S.guard) return; const [W, H] = cv.fit(), g = cv.g, u = Math.max(Math.min(W, H) / 10, W / 15), k = Math.min(1, dt * 14);
-    if (Math.hypot(S.x - x, S.y - y) > 3) { x = S.x; y = S.y; } x += (S.x - x) * k; y += (S.y - y) * k;
-    g.fillStyle = '#060711'; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.scale(u, u); g.translate(-x, -y);
-    g.fillStyle = S.lit ? '#6b5b25' : '#262c50'; g.fillRect(0, 0, 26, 14); g.fillStyle = '#7780bd'; S.map.forEach((r, yy) => [...r].forEach((c, xx) => { if (c === '#') g.fillRect(xx, yy, 1.02, 1.02); }));
-    for (const [ex, ey] of S.exits) { g.fillStyle = '#2f9e63'; g.beginPath(); g.arc(ex, ey, 1, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '900 .55px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXIT', ex, ey); }
-    for (const [lx, ly] of S.loot) gem(g, lx, ly, .42); for (const [mx, my, c] of S.mates) face(g, mx, my, .3, c, true);
-    g.globalAlpha = S.out > 0 ? .3 : 1; face(g, x, y, .42, S.color, true); if (S.carry) gem(g, x + .45, y - .45, .3); g.globalAlpha = 1;
-    // point to the nearest goal when it is off the edge
-    const goals = S.carry ? S.exits : S.loot; let best = null; for (const [a, b] of goals) { const d = Math.hypot(a - x, b - y); if (!best || d < best[2]) best = [a, b, d]; }
-    if (best && best[2] > 1.6 && !S.out) { const a = Math.atan2(best[1] - y, best[0] - x); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = S.carry ? '#43d18b' : '#5ce0d8'; g.beginPath(); g.moveTo(1.25, 0); g.lineTo(.85, -.25); g.lineTo(.85, .25); g.fill(); g.restore(); }
-  });
+  const box = h('div', 'hp', say, map, watch, pad, act), cv = canvas(map); root.append(box); const un = api.stick(pad); press(box);
+  act.onpointerdown = e => { e.preventDefault(); if (act.disabled) return; api.send({t: 'd'}); navigator.vibrate?.(30); };
+  let S = null, x = 0, y = 0, f = 1.57, on = true, live = false, prev = 0, steps = 0, base = null, sig = '';
+  // Drawn only while something on the map is moving, so a phone standing still does nothing.
+  function wake() { if (live || !on) return; live = true; prev = performance.now(); requestAnimationFrame(tick); }
+  function tick(now) {
+    const dt = Math.min(.05, (now - prev) / 1000); prev = now; live = false; if (!on || !S || S.guard) return; const [W, H] = cv.fit(), g = cv.g, u = Math.max(Math.min(W, H) / 10, W / 14), k = 1 - Math.exp(-14 * dt), T = now / 1000;
+    if (Math.hypot(S.x - x, S.y - y) > 3) { x = S.x; y = S.y; } const dx = S.x - x, dy = S.y - y, moving = Math.hypot(dx, dy) > .004; x += dx * k; y += dy * k; if (Math.hypot(dx, dy) > .03) { const a = Math.atan2(dy, dx); f += Math.atan2(Math.sin(a - f), Math.cos(a - f)) * Math.min(1, dt * 14); steps += dt * 15; }
+    base ??= layer(museum(S.map, S.exits, false)); g.fillStyle = '#05070f'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.scale(u, u); g.translate(-x, -y); base(g, 26, 14); if (S.lit) { g.fillStyle = 'rgba(255,205,70,.38)'; g.fillRect(0, 0, 26, 14); }
+    glow(g, x, y, 4.2, '#7d95e8', .32); for (const [ex, ey] of S.exits) glow(g, ex, ey, S.carry ? 2.6 : 1.7, '#2fd083', .6);
+    for (const [lx, ly] of S.loot) { stand(g, {x: lx, y: ly}, 0, false); glow(g, lx, ly - .24, 1.15, '#48d9d0', .6); gem(g, lx, ly - .24, .42); }
+    for (const [mx, my, c] of S.mates) pal(g, mx, my + .3, .34, c, {hat: 'thief', mood: 'sly', t: 1, a: .85});
+    if (S.loud && !S.out) { g.strokeStyle = '#ff7a66'; g.lineWidth = .07; for (const q of [.95, 1.35]) { g.globalAlpha = 1.5 - q; g.beginPath(); g.arc(x, y, q, 0, 7); g.stroke(); } g.globalAlpha = 1; }
+    pal(g, x, y + .42, .5, S.color, {hat: 'thief', yaw: f, t: 1, a: S.out > 0 ? .4 : 1, mood: S.out > 0 ? 'sad' : S.lit ? 'scared' : S.carry ? 'happy' : 'sly', walk: moving ? steps : 0}); if (S.carry) { glow(g, x + .5, y - .65, .9, '#48d9d0', .8); gem(g, x + .5, y - .65, .3); }
+    const goals = S.carry ? S.exits : S.loot; let best = null; for (const [a, b] of goals) { const d = Math.hypot(a - x, b - y); if (!best || d < best[2]) best = [a, b, d]; }          // point to the nearest goal when it is far off
+    if (best && best[2] > 1.8 && !S.out) { g.save(); g.translate(x, y - .1); g.rotate(Math.atan2(best[1] - y, best[0] - x)); g.fillStyle = S.carry ? '#2fd083' : '#48d9d0'; g.strokeStyle = '#05070f'; g.lineWidth = .1; g.lineJoin = 'round'; g.beginPath(); g.moveTo(1.75, 0); g.lineTo(1.2, -.36); g.lineTo(1.34, 0); g.lineTo(1.2, .36); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+    g.restore(); vignette(g, W, H, .7, '#05070f'); if (moving) wake();
+  }
+  addEventListener('resize', wake);
   return {update(s) {
-    S = s; cv.c.hidden = s.guard; watch.hidden = !s.guard; watch.textContent = s.phase === 'brief' ? "You're the guard! Look at the big screen." : `Eyes on the big screen! ${s.caught} caught, ${s.stolen} stolen.`;
-    say.className = 'say' + (s.guard || s.phase !== 'play' ? '' : s.lit ? ' hot' : s.loud ? ' loud' : '');
-    say.textContent = s.phase === 'brief' ? (s.guard ? 'Shine your torch on thieves to catch them' : `${s.gn} is guarding. Push the stick gently to stay silent.`) : s.phase === 'tally' ? `Night over. You have ${s.score} points.`
-      : s.guard ? `Red rings are footsteps · ${s.timer}s` : s.out > 0 ? `Nabbed! Back in ${Math.ceil(s.out)}` : s.lit ? "You're in the light! Run!" : s.loud ? 'They can hear you!' : s.carry ? 'Get the jewel to an exit!' : `Sneak to a jewel · ${s.timer}s`;
-    const ready = s.cd <= 0; act.disabled = !ready || s.phase !== 'play'; act.textContent = ready ? (s.guard ? 'LIGHTS ON' : 'THROW COIN') : Math.ceil(s.cd);
-  }, stop() { stop(); un(); }};
+    const lit = S?.lit, out = S?.out > 0; S = s; cv.c.hidden = s.guard; watch.hidden = !s.guard; if (s.guard && changed(watch, [s.phase, s.caught, s.stolen, s.color])) watch.replaceChildren(h('i', '', badge(s.color, 150, {hat: 'guard', mood: 'angry'})), s.phase === 'brief' ? "You're the guard! Look at the big screen." : `Eyes on the big screen! ${s.caught} caught, ${s.stolen} stolen.`);
+    const now = JSON.stringify([s.x, s.y, s.out > 0, s.lit, s.loud, s.carry, s.loot, s.mates]); if (now !== sig) { sig = now; wake(); } if (s.lit && !lit && !(s.out > 0)) navigator.vibrate?.([40, 30, 40]);
+    const c = 'say' + (s.guard || s.phase !== 'play' ? '' : s.lit ? ' hot' : s.loud ? ' loud' : ''); if (say.className !== c) say.className = c;
+    const line = s.phase === 'brief' ? (s.guard ? 'Shine your torch on thieves to catch them' : `${s.gn} is guarding. Push the stick gently to stay silent.`) : s.phase === 'tally' ? `Night over. You have ${s.score} points.`
+      : s.guard ? `Red rings are footsteps · ${s.timer}s` : s.out > 0 ? `Nabbed! Back in ${Math.ceil(s.out)}` : s.lit ? "You're in the light! Run!" : s.loud ? 'They can hear you!' : s.carry ? 'Get the jewel to an exit!' : `Sneak to a jewel · ${s.timer}s`; if (say.textContent !== line) say.textContent = line;
+    const ready = s.cd <= 0, t = ready ? (s.guard ? 'LIGHTS ON' : 'THROW COIN') : String(Math.ceil(s.cd)); act.disabled = !ready || s.phase !== 'play'; if (act.textContent !== t) act.textContent = t;
+  }, stop() { on = false; removeEventListener('resize', wake); un(); }};
 }

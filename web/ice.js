@@ -160,7 +160,7 @@ export function iceScene(cv, {tone, hiss, calm}) {
   return {
     update(st) {
       S = st; at = now(); const over = !!(st.over || st.phase === 'gameover');
-      if (over && wasOver === false) { s.win(); party = confetti(document.body); } if (!over && party) { party(); party = null; } wasOver = over;
+      if (over && wasOver === false) { if (/^(lost|boom|an empty)/i.test(st.result?.title || '')) s.lose(); else { s.win(); party = confetti(document.body); } } if (!over && party) { party(); party = null; } wasOver = over;
       if (st.over) requestAnimationFrame(() => document.querySelectorAll('#result li > i').forEach((e, n) => { if (!e.firstChild && st.result?.rows[n]) e.append(badge(st.result.rows[n].c, 64, {hat: n ? '' : 'crown', mood: n ? 'ok' : 'happy'})); }));
     }, event};
 }
