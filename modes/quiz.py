@@ -135,6 +135,8 @@ class Quiz(Mode):
     order = 25
     how = "Answer a few questions about yourself, and write your own. Then everyone races to guess each other's answers."
     min_players = 3
+    group, best = "mind", (4, 6)
+    steps = ["Answer questions about yourself", "Guess what your friends said, fast", "Match every answer in the final"]
     bots_ok = False
     phone_every = 15
     SETTINGS = (
