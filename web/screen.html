@@ -10,70 +10,94 @@
   html,body { height:100%; overflow:hidden; background:#12617f; color:var(--foam);
     font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif; font-weight:700 }
   #c { position:fixed; inset:0; width:100%; height:100% }
-  aside { position:fixed; left:2.2vw; top:3.5vh; bottom:3.5vh; width:23vw; display:flex; flex-direction:column; gap:2vh }
-  h1 { font-size:5vw; line-height:.9; font-weight:900; letter-spacing:-.03em }
-  .rule { font-size:1.35vw; line-height:1.35; font-weight:600; text-wrap:balance }
-  .join { display:flex; flex-direction:column; gap:1vh }
-  .join img { width:min(17vw,38vh); aspect-ratio:1; border-radius:1vw; display:block; background:#fff }
-  .url { font-size:1.35vw; overflow-wrap:anywhere }
-  .mini .rule, .mini .pick { display:none }
-  .mini .join { margin-top:auto; order:3 }
-  .mini .join img { width:min(8vw,18vh) }
-  .mini h1 { font-size:2.6vw }
-  .mini .url { font-size:1vw }
-  .pick { list-style:none; padding:0; font-size:1.15vw; font-weight:600; line-height:1.7 }
+  /* lobby: people and QR on the left, the ice in the middle, the chosen game on the right, every game along the bottom */
+  #side { position:fixed; left:2.4vw; top:3.6vh; width:28vw; display:flex; flex-direction:column; align-items:flex-start; gap:1.6vh }
+  h1 { font-size:4vw; line-height:.95; font-weight:900; letter-spacing:-.03em }
+  .join { display:flex; flex-direction:column; gap:1vh; font-size:1.5vw; overflow-wrap:anywhere }
+  .join b { font-size:1.9vw; color:var(--sun) }
+  .join img { width:min(17vw,31vh); aspect-ratio:1; border-radius:1vw; display:block; background:#fff }
+  #side.mini { bottom:3.5vh; width:20vw } .mini h1 { font-size:2.6vw } .mini .join { margin-top:auto; font-size:1.4vw } .mini .join b, .mini #court { display:none } .mini .join img { width:min(8vw,18vh) }
+  #court { background:#ffffff1f; font-size:1.4vw; flex:none } #court:hover { background:#ffffff33 } #court:disabled { background:none; padding-left:0; color:#bfe0ec; cursor:default }
+  #hero { position:fixed; right:2.4vw; top:9.5vh; width:28vw; height:51vh; border-radius:1.6vw; background:var(--deep); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1vw 3vw #0005 }
+  #hero .art { height:19vh; flex:none; font-size:12vh }
+  #hero .txt { flex:1; min-height:0; padding:1.8vh 1.5vw 0 } #hero h2 { font-size:2.7vw; line-height:1; font-weight:900 } #hero p { font-size:1.45vw; line-height:1.3; font-weight:600; margin-top:1vh; text-wrap:pretty }
+  #hero .go { display:flex; gap:.8vw; padding:0 1.2vw 2vh }
+  #hero .tune { flex:none; max-width:10vw; padding:.4vw .9vw; line-height:1.15; background:#1d6381; font-size:1.4vw } #start { white-space:nowrap }
+  #start { flex:1; font-size:2vw; font-weight:900; background:var(--sun); color:var(--deep); padding:1vw } #start:hover { background:#ffe07f }
+  #start:disabled { background:#1d5570; color:#cfe8f0; cursor:default; font-size:1.6vw }
+  #shelf { position:fixed; left:2.4vw; right:2.4vw; bottom:3vh; height:32vh; display:flex; flex-direction:column; gap:1.4vh }
+  #tabs { display:flex; gap:.6vw; height:5.8vh; flex:none } #tabs button { flex:none; padding:0 1.3vw; font-size:1.5vw; border-radius:3vh; background:#0b3a53b3 } #tabs button.on { background:var(--foam); color:var(--deep) } #tabs button.any { margin-left:auto; background:var(--sun); color:var(--deep) }
+  #cards { flex:1; min-height:0; display:flex; gap:1vw } #cards > p { font-size:1.6vw; align-self:center }
+  #cards button { flex:0 1 15vw; min-width:0; padding:0; position:relative; overflow:hidden; border-radius:1.3vw; border:.35vw solid transparent; background:var(--deep); display:flex; flex-direction:column; transition:transform .15s; box-shadow:0 .5vw 1.2vw #0003 }
+  #cards button:hover { transform:translateY(-.4vw) } #cards button.on { border-color:var(--sun) }
+  #cards .art { flex:1; width:100%; font-size:min(6vw,11.5vh) } #cards b { display:block; width:100%; padding:1vh .4vw 1.2vh; font-size:1.5vw; line-height:1.1; font-weight:900; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #cards button.few .art { filter:saturate(.35) brightness(.75) } #cards em { position:absolute; z-index:2; top:.6vw; right:.6vw; font-style:normal; font-size:1.4vw; background:#062536e6; border-radius:1vw; padding:.15vw .7vw }
   #board { position:fixed; right:2.2vw; top:3.5vh; width:21vw; list-style:none; padding:0; display:flex; flex-direction:column; gap:1vh }
   #board li { display:flex; align-items:center; gap:.8vw; background:var(--deep); border-radius:.9vw; padding:.7vw .9vw; font-size:1.5vw; transition:opacity .3s }
   #board li.out { opacity:.45 }
   #board .dot { width:1.7vw; height:1.7vw; border-radius:50%; flex:none; border:.2vw solid #fff }
   #board .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   #board .sc { font-variant-numeric:tabular-nums; color:var(--sun) }
-  #board .ko { font-size:1vw; font-weight:600; min-width:3.2vw; text-align:right; font-variant-numeric:tabular-nums }
-  #controls { position:fixed; right:2.2vw; bottom:3.5vh; width:21vw; display:flex; flex-wrap:wrap; gap:.7vw }
-  button { font:inherit; font-size:1.15vw; color:var(--foam); background:var(--deep); border:0; border-radius:.8vw; padding:.8vw 1.1vw; cursor:pointer; flex:1 1 auto }
+  #board .ko { font-size:1.4vw; font-weight:600; min-width:4.4vw; text-align:right; font-variant-numeric:tabular-nums }
+  #controls { position:fixed; right:2.4vw; top:2.6vh; display:flex; gap:.6vw; z-index:5 } #controls > button { background:#0b3a53cc; padding:.6vw 1.1vw }
+  #more { position:absolute; right:0; top:115%; width:19vw; background:var(--deep); border-radius:1vw; padding:.7vw; display:flex; flex-direction:column; box-shadow:0 1vw 3vw #0008 } #more button { text-align:left; font-size:1.4vw } #more button:disabled { opacity:.45; cursor:default }
+  .busy #controls { display:none } .playing #controls, .ice #controls { top:auto; bottom:2.4vh; opacity:0; pointer-events:none; transition:opacity .3s } .awake #controls, #controls:focus-within { opacity:1 !important; pointer-events:auto !important }
+  button { font:inherit; font-size:1.4vw; color:var(--foam); background:var(--deep); border:0; border-radius:.8vw; padding:.8vw 1.1vw; cursor:pointer }
   button:hover { background:#124c6b }
   button:focus-visible { outline:.25vw solid #fff; outline-offset:.2vw }
-  #start { flex-basis:100%; font-size:2vw; font-weight:900; background:var(--sun); color:var(--deep); padding:1.1vw }
-  #start:hover { background:#ffe07f }
-  #start:disabled { background:#2b718c; color:#cfe8f0; cursor:default; font-size:1.4vw }
   [hidden] { display:none !important }
   #stage { position:fixed; inset:0; overflow:hidden }
   .strip { position:absolute; left:3vw; right:27vw; bottom:3vh; display:flex; gap:.7vw; font-size:1.25vw }
   .strip div { flex:0 1 13vw; min-width:0; display:flex; align-items:center; gap:.5vw; background:#0009; color:#fff; padding:.8vw .8vw; border-radius:.7vw; border:.22vw solid transparent }
   .strip div.on { border-color:#ffd34d } .strip div.off { opacity:.4 }
   .strip i { width:1.2vw; height:1.2vw; border-radius:50%; flex:none; border:.15vw solid #fff } .strip b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .strip span { color:#ffd34d; font-variant-numeric:tabular-nums } .strip em { font-style:normal; font-size:1vw } .strip em:empty { display:none }
-  #result { position:fixed; inset:0; background:#0b3a53f2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.4vh; padding-bottom:16vh; text-align:center }
-  #result h2 { font-size:6vw; font-weight:900; line-height:1; color:var(--sun); text-wrap:balance } #result p { font-size:1.9vw; margin-bottom:2vh }
-  #result li { display:flex; align-items:center; gap:1vw; font-size:2vw; width:34vw; padding:.6vw 0 } #result ol { list-style:none; padding:0 } #result li i { width:1.8vw; height:1.8vw; border-radius:50%; border:.2vw solid #fff } #result li b { flex:1; text-align:left } #result li span { color:var(--sun); font-variant-numeric:tabular-nums }
-  #picker { position:fixed; left:26vw; right:25.5vw; bottom:3.5vh; display:grid; grid-template-columns:repeat(6,1fr); gap:.6vw }
-  #picker button { padding:.6vw .3vw; display:flex; flex-direction:column; align-items:center; gap:.25vw; font-size:1.1vw; line-height:1.1; border:.25vw solid transparent } #picker button span { font-size:2vw; line-height:1.15 } #picker button small { font-size:.85vw; font-weight:600; line-height:1.2 }
-  #picker button.on { background:var(--foam); color:var(--deep); border-color:var(--sun) }
-  .playing #start { flex-basis:auto; font-size:1.3vw; padding:.8vw 1.1vw }
-  #off { position:fixed; inset:0; display:grid; place-items:center; background:#0b3a53e6; font-size:2.4vw }
+  .over { position:fixed; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 35%,#17698a,#0b3a53 72%) }
+  .over h2 { font-size:5vw; font-weight:900; line-height:1.02; color:var(--sun); text-wrap:balance; max-width:90vw; overflow-wrap:anywhere } .over h2.long { font-size:3.4vw } .over > p { font-size:1.8vw; margin-top:1vh }
+  .over .btns { display:flex; gap:1vw } .over .btns button { font-size:1.9vw; font-weight:900; padding:1.1vw 2.2vw; background:#1d6381 } .over .btns .main { background:var(--sun); color:var(--deep) } .over .btns button:disabled { opacity:.6; cursor:default }
+  .podium { display:flex; align-items:flex-end; justify-content:center; gap:.8vw; height:52vh; margin:3vh 0 4vh }
+  .podium div { flex:0 1 15vw; width:15vw; min-width:0; display:flex; flex-direction:column; align-items:center } .podium.many div { width:10.6vw }
+  .podium .pg { width:6.4vw; margin-bottom:.4vh } .podium .p1 .pg { width:8.4vw; animation:hop .7s infinite alternate ease-out } .podium b { font-size:1.6vw; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 .2vw; line-height:1.4 }
+  .podium i { width:100%; border-radius:.8vw .8vw 0 0; background:linear-gradient(#e9f7fb,#a9d6e6); color:var(--deep); font-style:normal; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:1.7vw; line-height:1.15; animation:rise .5s backwards cubic-bezier(.2,1.3,.5,1); transform-origin:bottom; height:8vh }
+  .podium i strong { font-size:2.4vw; font-weight:900 } .podium .p1 i { height:23vh; background:linear-gradient(#ffe48a,#f3b61f) } .podium .p2 i { height:16.5vh } .podium .p3 i { height:12vh; background:linear-gradient(#f2c9a1,#cf8d55) }
+  @keyframes hop { to { transform:translateY(-1.6vh) } } @keyframes rise { from { transform:scaleY(0) } }
+  .fall { position:absolute; top:-4vh; width:.9vw; height:1.5vw; border-radius:.2vw; animation:fall linear infinite; pointer-events:none } @keyframes fall { to { transform:translateY(110vh) rotate(720deg) } }
+  #intro { flex-direction:row; gap:5vw; text-align:left } #intro .art { width:32vw; height:32vw; border-radius:2.4vw; font-size:17vw; box-shadow:0 2vw 5vw #0006 } #intro .txt { width:44vw } #intro .steps { font-size:2.3vw; margin:4vh 0 5vh } #intro .btns { align-items:center } #intro .bar { position:absolute; left:0; bottom:0; height:1.2vh; background:var(--sun); width:100%; transform-origin:left }
+  #trial .judge { font-size:9vw; line-height:1 } #trial .who { display:flex; flex-wrap:wrap; justify-content:center; gap:1.4vw; margin:4vh 0; max-width:90vw } #trial .who.many { max-width:72vw } #trial .who div { width:16vw; background:#062536a6; border:.35vw solid transparent; border-radius:1.4vw; padding:1.6vh .6vw; display:flex; flex-direction:column; align-items:center; gap:.8vh } #trial .who .pg { width:5vw } #trial .who b { font-size:1.9vw; line-height:1.1; max-width:100%; overflow-wrap:anywhere }
+  #trial .who .lit { border-color:var(--sun); background:#1d6381 } #trial .drum .judge { animation:shake .12s infinite alternate } @keyframes shake { from { transform:rotate(-5deg) } to { transform:rotate(5deg) } }
+  #trial .clock { font-size:3vw; font-weight:900; color:var(--sun); font-variant-numeric:tabular-nums }
+  #trial .stamp { display:inline-block; font-size:5vw; line-height:1; font-weight:900; color:#ff6a4d; border:.6vw solid; border-radius:1vw; padding:1vh 1.6vw; transform:rotate(-7deg); animation:stamp .3s backwards ease-in } @keyframes stamp { from { transform:rotate(-7deg) scale(4); opacity:0 } }
+  #trial .line { font-size:2.6vw; line-height:1.25; max-width:62vw; margin:2.5vh auto; text-wrap:balance } #trial .bad { display:flex; align-items:center; justify-content:center; gap:2vw; margin:2vh 0 } #trial .bad .pg { width:9vw } #trial .bad h2 { font-size:6vw; color:#fff } #trial .bad h2.long { font-size:4.4vw } #trial small { font-size:1.6vw; color:#bfe0ec }
+  dialog { margin:auto; border:0; border-radius:1.6vw; background:var(--deep); color:var(--foam); padding:3vw; text-align:center; max-width:50vw } dialog::backdrop { background:#03141dcc } dialog h2 { font-size:2.8vw; line-height:1.1 } dialog p { font-size:1.6vw; margin:2vh 0 3vh } dialog button { font-size:1.8vw; padding:1vw 2vw; margin:0 .4vw; background:#1d6381 } dialog .main { background:var(--sun); color:var(--deep); font-weight:900 }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important } }
+  #off { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh; background:#0b3a53f2; font-size:1.8vw; text-align:center } #off b { font-size:3.6vw }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <aside id="side">
   <h1 id="title">Game Night</h1>
-  <p class="rule" id="how"></p>
-  <div class="join"><img src="/qr.svg" alt="QR code to join the game"><p class="url" id="url"></p></div>
-  <ul class="pick" id="pick"><li>🐟 Grow huge</li><li>🌶️ Speed and fast dashes</li><li>💥 Blast everyone away</li></ul>
+  <div class="join"><b>Scan to join</b><img src="/qr.svg" alt="QR code to join the game"><span id="url"></span></div>
+  <button id="court" hidden></button>
 </aside>
+<section id="hero" hidden><div id="pic"></div><div class="txt"><h2 id="gname"></h2><p id="how"></p></div><div class="go"><button id="start">Start</button></div></section>
+<section id="shelf" hidden><nav id="tabs" aria-label="Kinds of game"></nav><nav id="cards" aria-label="Choose a game"></nav></section>
 <ul id="board"></ul>
-<nav id="picker" aria-label="Choose a game"></nav>
 <div id="stage" hidden></div>
-<div id="result" hidden></div>
+<div id="result" class="over" hidden></div>
+<div id="intro" class="over" hidden></div>
+<div id="trial" class="over" hidden></div>
 <div id="controls">
-  <button id="start">Start</button>
-  <button id="addbot">Add bot</button><button id="rmbot">Remove bot</button>
-  <button id="lobby">End match</button>
+  <button id="lobby" hidden>End game</button>
   <button id="sound">Turn sound on</button><button id="full">Full screen</button>
+  <button id="dots" aria-expanded="false">More</button>
+  <div id="more" hidden><button id="addbot">Add a bot</button><button id="rmbot">Remove a bot</button><button id="spicy">Turn on 18+ games</button></div>
 </div>
-<div id="off" hidden>Lost the game server. Reconnecting…</div>
+<dialog id="ask"><h2>Everyone here is 18 or over?</h2><p>This adds the 18+ games to the menu.</p><button id="no">Not everyone</button><button id="yes" class="main">Yes, everyone</button></dialog>
+<div id="off" hidden><b>Lost the game server</b><span>Trying again. If this stays up, check the game is still running on this laptop.</span></div>
 <script type="module">
 import {h, changed} from '/lib.js';
 import {iceScene} from '/ice.js';
+import {GROUPS, art, enough, groupName, inGroup, lacks, ordinal, penguin as bird, places, steps} from '/party.js';
 import {settingsSheet} from '/settings.js';
 const GAMES = {};                             // games load themselves from the lobby's list
 const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
@@ -89,6 +113,7 @@ function connect() {
   ws.onmessage = m => {
     const d = JSON.parse(m.data);
     if (d.games) fetchGames(d.games).then(() => S && show());
+    if ('adult' in d) adult = d.adult;
     if (d.t === 'games') { catalog = d.games; sig = ''; if (S) show(); }
     if (d.t === 'hello') { catalog = d.games; me = d.you; sig = ''; $('url').textContent = d.url.replace(/^https?:\/\//, ''); document.querySelector('.join img').src = '/qr.svg?' + encodeURIComponent(d.url); }
     else if (d.t === 's') { S = d; ice.update(d); show(); }
@@ -99,8 +124,9 @@ function connect() {
 const send = (t, more) => ws.readyState === 1 && ws.send(JSON.stringify({t, ...more}));
 for (const id of ['start', 'addbot', 'rmbot', 'lobby'])
   $(id).onclick = e => { send(id); e.currentTarget.blur(); };
+$('court').onclick = e => { send('trial'); e.currentTarget.blur(); };
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-const tune = settingsSheet(m => send(m.t, m)); $('start').after(tune.button);
+const tune = settingsSheet(m => send(m.t, m)); $('start').before(tune.button);
 
 // ---- sound ----
 let ac = null, muted = true;
@@ -128,9 +154,12 @@ function hiss(len, vol, freq) {
 const ice = iceScene($('c'), {tone, hiss, calm});          // Thin Ice and the lobby scene live in ice.js
 
 // ---- side panels ----
-let sig = '';
+let sig = '', adult = false, tab = 'top', wasSel = null, overAt = 0;
+const cardOf = id => catalog.find(c => c.id === id);
+const button = (cls, text, click) => { const b = h('button', cls, text); b.onclick = () => { b.blur(); click(); }; return b; };
+
 function show() {
-  tune.update(!S.mode && S.phase === 'lobby' && catalog.find(c => c.id === S.sel));
+  tune.update(!S.mode && S.phase === 'lobby' && !S.intro && !S.trial && catalog.find(c => c.id === S.sel));
   const key = S.mode && !S.over ? S.mode : null;
   if (key && !GAMES[key]) return;                // still loading
   if (key !== viewKey) {                       // swap the running game in or out
@@ -138,38 +167,106 @@ function show() {
     if (key) view = GAMES[key].screen(fresh, {tone, hiss, calm, send, me: () => me, audio: () => muted ? null : ac, unmute: () => { if (muted) $('sound').click(); }});
   }
   view?.update(S);
-  document.body.classList.toggle('playing', !!S.mode);
-  $('side').hidden = $('board').hidden = !!S.mode; $('picker').hidden = S.mode || S.phase !== 'lobby'; $('result').hidden = !S.over;
-  if (S.over && changed($('result'), S.result)) $('result').replaceChildren(h('h2', '', S.result.title), h('p', '', S.result.sub), h('ol', '', ...S.result.rows.map(r => { const i = h('i'); i.style.background = r.c; return h('li', '', i, h('b', '', r.n), h('span', '', r.v)); })));
-  if (S.mode) { sig = ''; $('start').hidden = !S.over; $('start').disabled = !!S.need; $('start').textContent = S.need || 'Play again'; $('addbot').hidden = $('rmbot').hidden = true; $('lobby').hidden = false; $('lobby').textContent = S.over ? 'All games' : 'End game'; }
-  else hud();
+  const lobby = !S.mode && S.phase === 'lobby', champ = !S.mode && S.phase === 'gameover';
+  if (!champ) overAt = 0; else overAt ||= performance.now();      // let the winner enjoy the ice for a moment
+  const done = S.mode ? S.over : champ && performance.now() - overAt > 3500;
+  document.body.classList.toggle('playing', !!S.mode && !S.over);
+  document.body.classList.toggle('ice', !S.mode && !lobby && !done);
+  document.body.classList.toggle('busy', lobby && !!(S.intro || S.trial));
+  $('side').hidden = !!S.mode; $('board').hidden = !!S.mode || lobby;
+  $('hero').hidden = $('shelf').hidden = $('dots').hidden = !lobby; if (!lobby) menu(false);
+  $('lobby').hidden = lobby || done;
+  $('result').hidden = !done; if (done) results(S.mode ? S.result : iceResult());
+  intro(lobby && S.intro); trial(lobby && S.trial);
+  if (S.mode) sig = ''; else hud(lobby);
 }
-function hud() {
-  const lobby = S.phase === 'lobby', over = S.phase === 'gameover';
-  const now = JSON.stringify([S.phase, S.sel, S.need, S.count, S.ps.map(p => [p.id, p.n, p.on, p.a, p.w, p.ko])]);
+
+function hud(lobby) {
+  const now = JSON.stringify([S.phase, S.sel, S.need, S.count, S.people, S.good, S.court, tab, adult, S.ps.map(p => [p.id, p.n, p.on, p.a, p.w, p.ko])]);
   if (now === sig) return; sig = now;
   $('side').className = lobby ? '' : 'mini';
-  const n = S.count, game = catalog.find(c => c.id === S.sel);
-  $('title').textContent = game?.name || 'Game Night'; $('how').textContent = game?.how || ''; $('pick').hidden = S.sel !== 'ice';
-  $('picker').replaceChildren(...catalog.map(c => { const b = h('button', c.id === S.sel ? 'on' : '', h('span', '', c.icon), c.name, h('small', '', `${c.tag}. ${c.min}+`)); b.setAttribute('aria-pressed', c.id === S.sel); b.onclick = () => { send('pick', {id: c.id}); b.blur(); }; return b; }));
-  $('lobby').textContent = over ? 'All games' : 'End game';
-  $('start').hidden = !lobby && !over;
-  $('start').disabled = !!S.need;
-  $('start').textContent = S.need ? S.need : over ? 'Play again' : `Start with ${n}`;
-  $('lobby').hidden = lobby;
-  $('addbot').hidden = $('rmbot').hidden = !lobby && !over;
-  $('rmbot').disabled = !S.ps.some(p => p.bot);
+  $('title').textContent = lobby ? 'Game Night' : cardOf(S.sel)?.name || '';
+  if (lobby) menuScreen(); else scoreboard();
+}
+function menuScreen() {
+  const game = cardOf(S.sel); if (!game) return;
+  if (wasSel !== S.sel) { const first = !wasSel; wasSel = S.sel; if (!first && !inGroup(tab, catalog, S).includes(game)) tab = game.group; }      // picked on a phone: show where it is
+  if (tab === 'adult' && !adult) tab = 'top';
+  $('court').hidden = S.people < 3; $('court').disabled = !!S.court; $('court').textContent = S.court || '🧑‍⚖️ Kick the worst name';
+  if (changed($('pic'), game.id)) $('pic').replaceChildren(art(game));
+  $('gname').textContent = game.name; $('how').textContent = game.how;
+  $('start').disabled = !!S.need; $('start').textContent = !S.ps.length ? 'Scan to join first' : S.need || `Start with ${S.count}`;
+  $('rmbot').disabled = !S.ps.some(p => p.bot); $('spicy').textContent = `Turn ${adult ? 'off' : 'on'} 18+ games`;
+  $('tabs').replaceChildren(...GROUPS.filter(g => g[0] === 'adult' || inGroup(g[0], catalog, S).length).map(g => {
+    const locked = g[0] === 'adult' && !adult, b = button(tab === g[0] ? 'on' : '', `${locked ? '🔒' : g[1]} ${groupName(g, S.people)}`, () => { if (locked) $('ask').showModal(); else { tab = g[0]; hudNow(); } });
+    b.setAttribute('aria-pressed', tab === g[0]); return b;
+  }), button('any', '🎲 Pick for us', () => send('pick', {id: 'any'})));
+  const list = inGroup(tab, catalog, S);
+  $('cards').replaceChildren(...list.map(c => {
+    const few = !enough(c, S) && S.ps.length > 0, b = button((c.id === S.sel ? 'on ' : '') + (few ? 'few' : ''), '', () => send('pick', {id: c.id}));
+    b.replaceChildren(art(c), h('b', '', c.name), ...(few ? [h('em', '', lacks(c))] : [])); b.setAttribute('aria-pressed', c.id === S.sel); return b;
+  }), ...(list.length ? [] : [h('p', '', 'There are no games here yet.')]));
+}
+const hudNow = () => { sig = ''; if (S && !S.mode) hud(S.phase === 'lobby'); };
+function scoreboard() {
   $('board').replaceChildren(...[...S.ps].sort((a, b) => b.w - a.w || b.ko - a.ko || a.id - b.id).map(p => {
-    const li = document.createElement('li'), el = (c, t) => { const s = document.createElement('span'); s.className = c; s.textContent = t; return s; };
-    if (!p.on || (S.phase === 'playing' && !p.a)) li.className = 'out';
-    const dot = el('dot', ''); dot.style.background = p.c;
-    li.append(dot, el('nm', p.n));
-    if (!p.on) li.append(el('ko', 'offline'));
-    else if (lobby) li.append(el('ko', p.bot ? 'bot' : 'ready'));
-    else li.append(el('sc', `${p.w}/${S.target}`), el('ko', `${p.ko} KO`));
-    return li;
+    const dot = h('span', 'dot'); dot.style.background = p.c;
+    return h('li', !p.on || (S.phase === 'playing' && !p.a) ? 'out' : '', dot, h('span', 'nm', p.n), ...(p.on ? [h('span', 'sc', `${p.w}/${S.target}`), h('span', 'ko', `${p.ko} KO`)] : [h('span', 'ko', 'offline')]));
   }));
 }
+
+// ---- how to play, results, the Name Judge ----
+function intro(i) {
+  $('intro').hidden = !i; if (!i) return;
+  const game = cardOf(S.sel); if (!game) return;
+  if (changed($('intro'), game.id)) $('intro').replaceChildren(art(game), h('div', 'txt', h('h2', '', game.name), steps(game), h('div', 'btns', button('main', 'Start now', () => send('start')), button('', 'Back', () => send('lobby')))), h('div', 'bar'));
+  $('intro').lastChild.style.transform = `scaleX(${i.left / i.of})`;
+}
+const iceResult = () => {
+  const rows = [...S.ps].filter(p => p.in || p.w).sort((a, b) => b.w - a.w || b.ko - a.ko).map(p => ({n: p.n, c: p.c, v: `${p.w} win${p.w === 1 ? '' : 's'}`})), w = S.ps.find(p => p.id === S.champion);
+  return {title: w ? `${w.n} wins the match!` : 'Match over', sub: '', rows, next: S.next};
+};
+function results(r) {
+  if (!changed($('result'), [r, S.need, catalog.length])) return;
+  const at = places(r.rows), next = cardOf(r.next), team = at.length > 1 && at.every(p => p === 1);
+  const cols = r.rows.map((row, i) => {
+    const step = h('i', '', ...(team ? [] : [h('strong', '', ordinal(at[i]))]), row.v), col = h('div', 'p' + at[i], bird(row.c, at[i] === 1 ? 'win' : ''), h('b', '', row.n), step);
+    step.style.animationDelay = `${Math.max(0, 3 - at[i]) * .35}s`; return col;
+  });
+  const order = []; cols.forEach((c, i) => i % 2 ? order.unshift(c) : order.push(c));      // winner in the middle
+  const again = button('main', S.need || 'Play again', () => send('start')); again.disabled = !!S.need;
+  const paper = calm ? [] : Array.from({length: 36}, (_, i) => { const e = h('span', 'fall'); e.style.cssText = `left:${Math.random() * 100}%;background:${['#ff4d4d', '#ffd34d', '#8a5cff', '#20b15a', '#ff7ac8'][i % 5]};animation-duration:${3 + Math.random() * 4}s;animation-delay:-${Math.random() * 6}s`; return e; });
+  $('result').replaceChildren(...paper, h('h2', r.title.length > 34 ? 'long' : '', r.title), ...(r.sub ? [h('p', '', r.sub)] : []), h('div', 'podium' + (cols.length > 5 ? ' many' : ''), ...order),
+    h('div', 'btns', again, ...(next ? [button('', `Next: ${next.icon} ${next.name}`, () => send('pick', {id: next.id, go: true}))] : []), button('', 'All games', () => send('lobby'))));
+}
+let beat = 0;
+function trial(t) {
+  const el = $('trial'); el.hidden = !t; if (!t) return;
+  const people = lit => h('div', 'who' + (t.people.length > 5 ? ' many' : ''), ...t.people.map((p, i) => h('div', i === lit ? 'lit' : '', bird(p.c), h('b', '', p.n))));
+  if (t.phase === 'vote') {
+    if (changed(el, ['vote', t.people])) el.replaceChildren(h('h2', '', "Whose name is the worst?"), h('p', '', 'Vote on your phone. The loser is kicked out.'), people(-1), h('div', 'clock'));
+    const n = t.people.filter(p => p.v).length; el.lastChild.textContent = `${Math.ceil(t.left)}  ·  ${n} of ${t.people.length} voted`;
+  } else if (t.phase === 'drum') {
+    const n = Math.floor(t.left * 9); if (!changed(el, ['drum', n])) return;
+    hiss(.09, .35, 420); tone(95, 60, .09, 'triangle', .25);
+    const lit = Math.floor(Math.random() * t.people.length); beat = lit === beat ? (lit + 1) % t.people.length : lit;
+    el.replaceChildren(h('div', 'drum', h('div', 'judge', '🥁')), h('h2', '', 'The Name Judge is thinking…'), people(calm ? -1 : beat));
+  } else if (changed(el, ['verdict', t.out])) {
+    if (!t.out) { el.replaceChildren(h('div', 'judge', '🧑‍⚖️'), h('h2', '', 'Case dismissed'), h('p', '', 'Everybody left. The judge is offended.')); return; }
+    hiss(.5, .6, 700); tone(330, 70, .6, 'square', .15);
+    el.replaceChildren(h('small', '', '🧑‍⚖️ The Name Judge has spoken'), h('div', 'bad', bird(t.out.c, 'sad'), h('h2', t.out.n.length > 9 ? 'long' : '', t.out.n), h('div', 'stamp', 'KICKED')), h('p', 'line', t.out.line), h('small', '', `${t.out.how}. Come back with a better name.`));
+  }
+}
+
+// ---- controls: tucked away while a game is on, back when the mouse moves ----
+let idle = 0;
+addEventListener('pointermove', () => { document.body.classList.add('awake'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('awake'), 2500); });
+function menu(open) { $('more').hidden = !open; $('dots').setAttribute('aria-expanded', open); }
+$('dots').onclick = () => menu($('more').hidden);
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#more, #dots')) menu(false); });
+$('spicy').onclick = () => { menu(false); if (adult) send('adult', {on: false}); else $('ask').showModal(); };
+$('no').onclick = () => $('ask').close();
+$('yes').onclick = () => { $('ask').close(); tab = 'adult'; adult = true; send('adult', {on: true}); };
 
 connect();
 </script>

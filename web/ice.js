@@ -4,10 +4,9 @@
 //   ice.event(e)        Thin Ice's own events: hit dash splash item count go join roundend
 // The camera tilts: nearly side-on in the lobby, high above the ice once a round starts. It rests while another game is on.
 import {h, css} from '/lib.js';
-import {clamp, lerp, ease, follow, mix, layer, glow, particles, shaker, pal, sfx, shader, confetti, star, badge} from '/fx.js';
+import {clamp, lerp, ease, follow, mix, layer, glow, particles, shaker, pal, sfx, shader, star} from '/fx.js';
 const FONT = 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif', TAU = Math.PI * 2;
-css('ice', `#sea { position:fixed; inset:0; width:100%; height:100%; background:linear-gradient(#0a1c33,#0d4a5e 40%,#0c3d52) }
-#result li > i:has(canvas) { width:3.1vw; height:3.1vw; border:0; background:none !important }`);
+css('ice', `#sea { position:fixed; inset:0; width:100%; height:100%; background:linear-gradient(#0a1c33,#0d4a5e 40%,#0c3d52) }`);
 
 // Sky with northern lights above the horizon, moving water below it.
 const SEA = `uniform float hor, tilt; uniform vec2 ice; uniform float rad;
@@ -47,7 +46,7 @@ void main(){
 export function iceScene(cv, {tone, hiss, calm}) {
   const g = cv.getContext('2d'), sea = h('canvas'); sea.id = 'sea'; cv.before(sea);
   const water = shader(sea, SEA, .5), s = sfx({tone, hiss}), bits = particles(260), snow = particles(70), shake = shaker(calm);
-  let S = null, at = 0, W, H, scale, cx, dpr, rings = [], falls = [], feed = [], tilt = 0, big = {t: 9, text: '', sub: ''}, party = null, wasOver = null, joined = new Map(), walk = new Map(), numb = 0;
+  let S = null, at = 0, W, H, scale, cx, dpr, rings = [], falls = [], feed = [], tilt = 0, big = {t: 9, text: '', sub: ''}, wasOver = null, joined = new Map(), walk = new Map(), numb = 0;
   function size() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; scale = Math.min(H * .94, W * .52) / 1000; cx = W * .5; }
   addEventListener('resize', size); size();
   const who = id => S?.ps.find(p => p.id === id);
@@ -111,7 +110,7 @@ export function iceScene(cv, {tone, hiss, calm}) {
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - prev) / 1000), T = now / 1000; prev = now;
-    if (S?.mode && !S.over) { if (cv._on !== 0) { cv._on = 0; sea.style.visibility = cv.style.visibility = 'hidden'; } return; }       // another game is on: rest
+    if (S && (S.mode || S.intro || S.trial)) { if (cv._on !== 0) { cv._on = 0; sea.style.visibility = cv.style.visibility = 'hidden'; } return; }       // another game, or a full page, is on top: rest
     if (cv._on !== 1) { cv._on = 1; sea.style.visibility = cv.style.visibility = ''; }
     const lob = !S || S.mode || S.phase === 'lobby'; tilt = follow(tilt, lob ? 0 : 1, 2.6, dt); if (Math.abs(tilt - (lob ? 0 : 1)) < .002) tilt = lob ? 0 : 1;
     const k = lerp(.36, .8, tilt), z = scale * lerp(.76, 1, tilt), my = H * lerp(.43, .535, tilt), hor = lerp(.735, 1.12, tilt), R = S?.mode ? 0 : lob ? 470 : S.R;
@@ -153,14 +152,13 @@ export function iceScene(cv, {tone, hiss, calm}) {
       const age = (now() - (joined.get(p.id) ?? -9999)) / 1000, drop = age < .5 ? (1 - ease.out(age / .5)) * -520 : 0, land = age > .45 && age < .75 ? .22 * (1 - (age - .45) / .3) : 0, c = (T * .55 + i * .37) % 4, hop = !calm && p.on && c < .35 ? Math.sin(c / .35 * Math.PI) * 30 : 0;
       pal(g, x, y + drop - hop, r, p.c, {t: T, seed: p.id, yaw: 1.571 + Math.sin(T * .6 + i * 2) * .5, mood: !p.on ? 'sleepy' : hop > 2 || age < 2 ? 'happy' : 'ok', wave: p.on && ((T * .4 + i * .61) % 3 < .8 || age < 2) ? 1 : 0, squash: land || Math.sin(T * 2.4 + i) * .015, hat: 'scarf', a: p.on ? 1 : .55, look: [Math.sin(T * .8 + i), 0]});
     }
-    for (const {p, x, y} of spots) label(p.n, x, y - r * 2.42, 36, p.on ? '#ffffff' : '#a9c4d0');
+    for (const {p, x, y} of spots) label(p.n, x, y - r * 2.42, n > 6 ? 38 : 42, p.on ? '#ffffff' : '#a9c4d0');
   }
   const now = () => performance.now();
   requestAnimationFrame(frame);
   return {
     update(st) {
       S = st; at = now(); const over = !!(st.over || st.phase === 'gameover');
-      if (over && wasOver === false) { if (/^(lost|boom|an empty)/i.test(st.result?.title || '')) s.lose(); else { s.win(); party = confetti(document.body); } } if (!over && party) { party(); party = null; } wasOver = over;
-      if (st.over) requestAnimationFrame(() => document.querySelectorAll('#result li > i').forEach((e, n) => { if (!e.firstChild && st.result?.rows[n]) e.append(badge(st.result.rows[n].c, 64, {hat: n ? '' : 'crown', mood: n ? 'ok' : 'happy'})); }));
+      if (over && wasOver === false) { if (/^(lost|boom|an empty)/i.test(st.result?.title || '')) s.lose(); else s.win(); } wasOver = over;
     }, event};
 }

@@ -1,12 +1,13 @@
 """Look at every phase of the visual games without playing them for real.
 
     uv run devtools/tour.py PORT OUT [game ...]       # the server on PORT only serves the files
+    PLAYERS=8 uv run devtools/tour.py ...              # 2 to 8 players instead of 5
     uv run devtools/tour.py PORT OUT --perf [game ...]  # frame times at 1920x1080 instead of screenshots
 
 Runs the real rules in this process and feeds their real messages to the real pages, so each shot is
 exactly what players would see. Pages talk to a fake WebSocket; nothing touches the server's own game.
 """
-import asyncio, json, math, random, sys
+import asyncio, json, math, os, random, sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent)]
 from shot import Browser, Page
@@ -18,7 +19,7 @@ window.WebSocket = class { constructor(u) { this.u = u; this.readyState = 1; win
 window.__push = m => window.__ws.onmessage?.({data: JSON.stringify(m)});
 window.__art = {}; const _f = window.fetch; window.fetch = (u, o) => String(u).startsWith('/art/') ? Promise.resolve(new Response(JSON.stringify(window.__art[String(u).slice(5)] || []))) : _f(u, o);
 """
-NAMES = ["Lena", "Maya", "Theo", "Priya", "Sam"]
+NAMES = ["Lena", "Maya", "Theo", "Priya", "Sam", "Alexandria", "Christopher", "Noor"][:int(os.environ.get("PLAYERS", 5))]
 
 
 async def open_page(b, path, w, h, phone=False):
