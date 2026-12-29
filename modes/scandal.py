@@ -306,6 +306,8 @@ class Scandal(Mode):
     how = ("Vote in secret for who's most likely to cause tonight's scandal. "
            "Then everyone finishes the headline, and the funniest one makes the front page.")
     order = 81
+    best = (4, 8)
+    steps = ["Vote for tonight's scandal star", "Finish the headline", "Pick the front page"]
     adult = True
     bots_ok = False
     min_players = 3
