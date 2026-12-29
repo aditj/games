@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"thin-ice","runtimeExecutable":"uv","runtimeArgs":["run","server.py","--tunnel"],"port":8080}]}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Game Night</title>
+<style>
+  :root { --me:#12617f; --deep:#0b3a53; --sun:#ffd34d }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent }
+  html,body { position:fixed; inset:0; overflow:hidden; overscroll-behavior:none; background:var(--me); color:#fff;
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif; font-weight:700; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none }
+  [hidden] { display:none !important }
+  #join { height:100%; display:flex; flex-direction:column; justify-content:center; gap:16px; padding:24px; max-width:420px; margin:auto }
+  h1 { font-size:56px; line-height:.95; font-weight:900; letter-spacing:-.03em }
+  label { font-size:17px }
+  input { font:inherit; font-size:24px; width:100%; padding:14px 16px; border:0; border-radius:14px; background:#fff; color:var(--deep); -webkit-user-select:text; user-select:text }
+  input:focus-visible { outline:4px solid var(--sun) }
+  button { font:inherit; font-size:24px; font-weight:900; padding:16px; border:0; border-radius:14px; background:var(--sun); color:var(--deep); touch-action:manipulation }
+  #note { min-height:1.4em; font-size:16px }
+  #pad { height:100%; display:grid; grid-template:auto 1fr / 1.15fr 1fr; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+  header { grid-column:1/3; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background:var(--deep); font-size:18px }
+  header b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  #score { flex:none; color:var(--sun); font-variant-numeric:tabular-nums }
+  #stick,#dash { position:relative; touch-action:none; overflow:hidden }
+  #stick { background:rgba(11,58,83,.18) }
+  .base,.knob { position:absolute; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none }
+  .base { width:140px; height:140px; border:5px solid rgba(255,255,255,.75); left:50%; top:60% }
+  .knob { width:66px; height:66px; background:#fff; left:50%; top:60% }
+  .hint { position:absolute; left:0; right:0; top:14px; text-align:center; font-size:16px; pointer-events:none; text-shadow:0 1px 2px #0b3a53 }
+  #dash { border-radius:0; background:var(--deep); color:#fff; font-size:34px; padding:0; width:100%; height:100% }
+  #fill { position:absolute; inset:0; background:var(--sun); transform-origin:bottom; pointer-events:none }
+  #dash span { position:relative; color:var(--deep); pointer-events:none }
+  #dash.wait span { color:#fff }
+  #dash:active #fill { filter:brightness(.9) }
+  #msg { position:absolute; left:0; right:0; top:22%; padding:0 20px; text-align:center; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:12px }
+  #msg p { background:var(--deep); border:2px solid #fff; padding:14px 20px; border-radius:16px; font-size:22px; max-width:340px; text-wrap:balance }
+  #msg button { pointer-events:auto; min-width:200px; background:#fff; border:4px solid var(--deep) }
+  #lobby { height:100%; overflow:auto; background:#12617f; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px }
+  #lobby h2 { font-size:28px; line-height:1.1; overflow-wrap:anywhere } #lobby h2 i { display:inline-block; width:22px; height:22px; border-radius:50%; background:var(--me); border:3px solid #fff; margin-right:8px } #lobby p { font-size:16px; line-height:1.35 }
+  #games { display:flex; flex-direction:column; gap:8px } #games button { background:var(--deep); color:#fff; display:flex; align-items:center; gap:12px; text-align:left; font-size:19px; padding:10px 14px; border:3px solid transparent } #games button.on { background:#e9f7fb; color:var(--deep); border-color:var(--sun) } #games span { font-size:28px } #games small { display:block; font-size:14px; font-weight:600 }
+  #go2 { position:sticky; bottom:0; margin-top:auto } #go2:disabled { background:#2b718c; color:#cfe8f0 }
+  #mode { height:100%; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+  #res { height:100%; background:var(--deep); padding:24px; display:flex; flex-direction:column; justify-content:center; gap:14px; text-align:center; overflow:auto } #res h2 { font-size:36px; line-height:1.05; color:var(--sun); text-wrap:balance } #res ol { list-style:none; padding:0 } #res li { display:flex; gap:10px; font-size:20px; padding:7px 4px } #res li b { flex:1; text-align:left } #res .alt { background:#2b718c; color:#fff }
+  #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none }
+</style>
+</head>
+<body>
+<form id="join">
+  <h1>Game Night</h1>
+  <label for="name">Your name</label>
+  <input id="name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+  <button>Join</button>
+  <p id="note" role="status"></p>
+</form>
+<div id="pad" hidden>
+  <header><b id="who"></b><span id="score"></span></header>
+  <div id="stick"><p class="hint">Drag to slide</p><div class="base"></div><div class="knob"></div></div>
+  <button id="dash" type="button"><div id="fill"></div><span>DASH</span></button>
+  <div id="msg"><p id="say" role="status"></p><button id="go" type="button" hidden></button><button id="all" type="button" hidden>All games</button></div>
+</div>
+<div id="lobby" hidden><h2 id="hi"></h2><p id="how"></p><div id="games"></div><button id="go2" type="button"></button></div>
+<div id="mode" hidden></div>
+<div id="res" hidden></div>
+<div id="flash"></div>
+<script type="module">
+import {h, changed} from '/lib.js';
+const GAMES = {};                             // games load themselves from the lobby's list
+const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
+let catalog = [], view = null, viewKey = null;
+const $ = id => document.getElementById(id);
+// Add ?new to the address to get a separate player in each tab (handy for testing).
+const store = new URLSearchParams(location.search).has('new') ? sessionStorage : localStorage;
+const get = k => { try { return store.getItem(k); } catch { return null; } };
+const put = (k, v) => { try { store.setItem(k, v); } catch {} };
+let token = get('ice-token');
+if (!token) { token = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); put('ice-token', token); }
+$('name').value = get('ice-name') || '';
+
+let ws = null, playing = false, retry = 0, me = null, name = '';
+$('join').onsubmit = e => {
+  e.preventDefault(); name = $('name').value.trim() || 'Penguin'; put('ice-name', name);
+  $('name').blur(); $('note').textContent = 'Joining…'; playing = true; connect(); stayAwake();
+};
+function connect() {
+  clearTimeout(retry);
+  if (ws) { ws.onclose = null; ws.close(); }
+  const s = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/play`);
+  s.onopen = () => { last = ''; s.send(JSON.stringify({t: 'join', token, name})); };
+  s.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.t === 'me') show(d);
+    else if (d.t === 'games') { catalog = d.games; fetchGames(catalog).then(() => me && show(me)); }
+    else if (d.t === 'kicked') { store.removeItem('ice-name'); $('name').value = ''; leave(d.why); }
+    else if (d.t === 'buzz') buzz(d.k);
+    else if (d.t === 'full') leave('The game is full (8 players). Try again once someone leaves.');
+  };
+  s.onclose = e => {
+    if (e.code === 4001) return leave('You opened the game in another tab.');
+    if (!playing) return;
+    say('Reconnecting…'); $('note').textContent = "Can't reach the game. Check you're on the same Wi-Fi.";
+    retry = setTimeout(connect, 1000);
+  };
+}
+function leave(why) {
+  playing = false; clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  view?.stop(); view = null; viewKey = null; only('join'); $('note').textContent = why;
+}
+let awake = null;                              // keep the phone's screen on while playing
+async function stayAwake() { try { if (playing && !document.hidden && (!awake || awake.released)) awake = await navigator.wakeLock?.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => {
+  stayAwake();
+  if (document.hidden) release(); else if (playing && (!ws || ws.readyState > 1)) connect();
+});
+const send = o => ws?.readyState === 1 && ws.send(JSON.stringify(o));
+
+function say(t) { $('say').hidden = !t; if ($('say').textContent !== t) $('say').textContent = t; }
+function show(d) {
+  me = d; $('note').textContent = '';
+  document.documentElement.style.setProperty('--me', d.color);
+  const key = d.mode && d.in && !d.over ? d.mode : null;
+  if (key && !GAMES[key]) return;
+  if (key !== viewKey) {
+    view?.stop(); view = null; viewKey = key; release(); $('mode').replaceChildren();
+    if (key) { document.activeElement?.blur(); view = GAMES[key].phone($('mode'), {send, stick: joystick}); }
+  }
+  if (view) { only('mode'); view.update(d); return; }
+  if (d.mode) { only('res'); results(d); return; }
+  if (d.phase === 'lobby') { only('lobby'); lobby(d); return; }
+  only('pad');
+  $('who').textContent = d.name; $('score').textContent = d.phase === 'lobby' ? '' : `${d.wins}/${d.target} wins`;
+  const ready = d.alive ? Math.max(0, 1 - d.cd / d.cdMax) : 1;
+  $('fill').style.transform = `scaleY(${ready})`; $('dash').classList.toggle('wait', ready < 1);
+  const canStart = d.phase === 'lobby' || d.phase === 'gameover';
+  $('go').hidden = !canStart || d.count < 2; $('go').textContent = d.phase === 'gameover' ? 'Play again' : `Start with ${d.count}`;
+  $('all').hidden = d.phase !== 'gameover';
+  say(d.phase === 'lobby' ? (d.count < 2 ? "You're in! Waiting for more players." : "You're in! Start when everyone's here.")
+    : d.phase === 'gameover' ? (d.champ ? 'You won the match!' : `${d.champion || 'Someone'} won the match.`)
+    : !d.in ? "You're in from the next round."
+    : d.phase === 'countdown' ? 'Get ready…'
+    : d.phase === 'roundend' ? (d.won ? 'You survived!' : d.winner ? `${d.winner} survived.` : 'Nobody survived.')
+    : d.alive ? '' : `Splash! ${d.left} still on the ice.`);
+}
+function only(id) { for (const x of ['join', 'pad', 'lobby', 'mode', 'res']) $(x).hidden = x !== id; }
+function lobby(d) {
+  if (!changed($('lobby'), [d.name, d.color, d.sel, d.need, d.count, catalog.length])) return;
+  $('hi').replaceChildren(h('i'), `${d.name}, you're in!`); $('how').textContent = catalog.find(c => c.id === d.sel)?.how || '';
+  $('games').replaceChildren(...catalog.map(c => { const b = h('button', c.id === d.sel ? 'on' : '', h('span', '', c.icon), h('div', '', c.name, h('small', '', `${c.tag}. ${c.min}+ player${c.min > 1 ? 's' : ''}`))); b.type = 'button'; b.setAttribute('aria-pressed', c.id === d.sel); b.onclick = () => send({t: 'pick', id: c.id}); return b; }));
+  $('go2').disabled = !!d.need; $('go2').textContent = d.need || `Start with ${d.count}`;
+}
+$('go2').onclick = () => send({t: 'start'});
+function results(d) {
+  if (!changed($('res'), [d.over, d.need, d.result])) return;
+  if (!d.over) { $('res').replaceChildren(h('h2', '', 'Game in progress'), h('p', '', "You're in from the next one. Watch the big screen!")); return; }
+  const again = h('button', '', d.need || 'Play again'), all = h('button', 'alt', 'All games'); again.disabled = !!d.need; again.onclick = () => send({t: 'start'}); all.onclick = () => send({t: 'lobby'});
+  $('res').replaceChildren(h('h2', '', d.result.title), h('p', '', d.result.sub), h('ol', '', ...d.result.rows.map(r => h('li', '', h('b', '', r.n), r.v))), again, all);
+}
+function buzz(k) {
+  navigator.vibrate?.(k === 'out' ? [120, 60, 240] : 45);
+  $('flash').animate([{opacity: k === 'out' ? .9 : .4}, {opacity: 0}], {duration: k === 'out' ? 500 : 160});
+}
+$('go').onclick = () => send({t: 'start'}); $('all').onclick = () => send({t: 'lobby'});
+
+// ---- joystick: starts wherever your thumb lands ----
+const REACH = 58; let x = 0, y = 0, last = ''; const sticks = new Set();
+function release() { for (const r of sticks) r(); x = y = 0; }
+function joystick(zone) {
+  let base = zone.querySelector('.base'), knob = zone.querySelector('.knob');
+  if (!base) { base = h('div', 'base'); knob = h('div', 'knob'); zone.append(base, knob); }
+  let finger = null, ox = 0, oy = 0;
+  const pos = (el, px, py) => { el.style.left = px + 'px'; el.style.top = py + 'px'; };
+  const spot = e => { const r = zone.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  zone.onpointerdown = e => {
+    if (finger !== null) return;
+    finger = e.pointerId; try { zone.setPointerCapture(finger); } catch {} [ox, oy] = spot(e);
+    pos(base, ox, oy); pos(knob, ox, oy);
+  };
+  zone.onpointermove = e => {
+    if (e.pointerId !== finger) return;
+    const [px, py] = spot(e); let dx = px - ox, dy = py - oy; const d = Math.hypot(dx, dy);
+    if (d > REACH) {                                 // drag the base along so turning stays quick
+      const pull = (d - REACH) / d; ox += dx * pull; oy += dy * pull; dx = px - ox; dy = py - oy; pos(base, ox, oy);
+    }
+    pos(knob, ox + dx, oy + dy);
+    if (d < 7) x = y = 0; else { x = dx / REACH; y = dy / REACH; }
+  };
+  const reset = () => { finger = null; x = y = 0; for (const el of [base, knob]) { el.style.left = '50%'; el.style.top = '60%'; } };
+  const lift = e => { if (e.pointerId === finger) reset(); };
+  zone.onpointerup = zone.onpointercancel = zone.onlostpointercapture = lift;
+  sticks.add(reset); return () => sticks.delete(reset);
+}
+joystick($('stick'));
+$('dash').onpointerdown = e => { e.preventDefault(); send({t: 'd'}); };
+setInterval(() => {
+  const m = JSON.stringify({t: 'i', x: +x.toFixed(2), y: +y.toFixed(2)});
+  if (m !== last && ws?.readyState === 1) { last = m; ws.send(m); }
+}, 25);
+for (const t of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
+
+// Keyboard, for trying it on a laptop: arrows or WASD, space to dash.
+const keys = new Set(), typing = () => !['pad', 'mode'].some(i => !$(i).hidden) || document.activeElement?.tagName === 'INPUT';
+const axis = () => {
+  const on = (...k) => k.some(c => keys.has(c)); x = on('ArrowRight', 'KeyD') - on('ArrowLeft', 'KeyA'); y = on('ArrowDown', 'KeyS') - on('ArrowUp', 'KeyW');
+};
+addEventListener('keydown', e => { if (typing()) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) send({t: 'd'}); } else { keys.add(e.code); axis(); } });
+addEventListener('keyup', e => { if (typing()) return; keys.delete(e.code); axis(); });
+</script>
+</body>
+</html>
