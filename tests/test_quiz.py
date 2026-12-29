@@ -14,6 +14,7 @@ from modes import quiz_prompts as Q
 from modes.quiz import Round
 
 DT = 1 / 20
+TAG = [c * 4 for c in "abcdefghijklmnop"]      # letters, because wrong answers are made by changing numbers
 SHELL = {"t", "mode", "over", "result", "need", "ps", "id", "name", "color", "in"}
 
 
@@ -34,8 +35,8 @@ def answer(m, p, tag=""):
     it = m.items[p.id][m.at[p.id]]
     k = it["kind"]
     return {"choice": lambda: random.randrange(4), "all": lambda: random.randrange(4), "number": lambda: random.randint(-9, 2000),
-            "text": lambda: f"secret text {p.id}{tag}", "final": lambda: f"secret final {p.id}",
-            "own": lambda: {"q": f"What is thing {p.id}", "a": f"SECRET own {p.id}!!", "w": [f"fake {p.id}", f"other {p.id}."]}}[k]()
+            "text": lambda: f"secret text {p.id}{tag}", "final": lambda: f"secret final {TAG[p.id]}",
+            "own": lambda: {"q": f"What is thing {p.id}", "a": f"SECRET own {TAG[p.id]}!!", "w": [f"fake {p.id}", f"other {p.id}.", f"third {p.id}"][:random.randrange(4)]}}[k]()
 
 
 def act(hub, m, p, skill=.5):
@@ -47,6 +48,7 @@ def act(hub, m, p, skill=.5):
         assert not m.notes[p.id] or m.notes[p.id].startswith("Everyone"), m.notes[p.id]
     elif ph == "open" and s["lock"] is None and (not s["mine"] or s["kind"] in ("live", "who")):
         r, ids = m.cur, [o[0] for o in s["others"]]
+        assert len(r.opts) in (0, 3, 4)
         if r.kind == "pair":
             v = random.sample(ids, 1 if s["twin"] else 2)
         elif r.kind == "who":
@@ -80,7 +82,7 @@ def no_leaks(hub, m):
         for p in m.ps:
             for q in m.ps:
                 if p is not q:
-                    assert f"own {q.id}" not in json.dumps(phones[p.id]) and f"final {q.id}" not in json.dumps(phones[p.id])
+                    assert f"own {TAG[q.id]}" not in json.dumps(phones[p.id]) and f"final {TAG[q.id]}" not in json.dumps(phones[p.id])
     if m.phase in ("ask", "open", "hush") and r:
         assert "res" not in screen and "truth" not in screen and "right" not in screen
         if r.kind == "who":
@@ -349,6 +351,9 @@ def words():
             opts = [v["a"], *v["w"]]
             assert len(opts) == 3 == len(set(map(quiz.key, opts))), opts
     assert quiz.full_own({"q": "What", "a": "the gym", "w": ["GYM", "Gym!", "pool"]}, rng)["w"][0] == "Pool"
+    for n in range(4):                         # however many they wrote, 2 or 3 wrong answers come out
+        v = quiz.full_own({"q": "What?", "a": "real", "w": ["one", "two", "three"][:n]}, rng)
+        assert len(v["w"]) == max(2, n) and v["w"][:n] == ["One", "Two", "Three"][:n]
     assert quiz.full_own({"q": "What", "a": " "}, rng) is None and quiz.full_own(None, rng) is None
     assert quiz.foul("H1tler") and not quiz.foul("Grape") and not quiz.foul("Scunthorpe") and not quiz.foul("Dick")
 
@@ -394,6 +399,9 @@ def prompts():
         assert len(set(map(quiz.key, r[-4:]))) == 4 and all(len(o) <= 40 for o in r[-4:]), r
     for r in Q.CHOICE + Q.NUMBER:
         assert "{x}" in r[1] and "{x}" not in r[0]
+    for r in Q.CHOICE:                     # options must read right for the person and for everyone else
+        assert r[0].endswith("What do you do?") == r[1].endswith("do?") or "What do you do at" in r[0], r
+        assert not any(o.startswith("They") for o in r[2:]), r
     assert all(int(r[2]) < int(r[3]) for r in Q.NUMBER)
     room = Game(seed=1)                    # a rematch asks different things
     for i in range(5):

@@ -134,8 +134,9 @@ export function screen(root, api) {
   const onsize = () => set(); addEventListener('resize', onsize);
 
   function text(s, x, y, size, fill, max, align = 'center') {
-    g.font = px(size); const w = g.measureText(s).width; if (max && w > max) g.font = px(size * Math.max(.45, max / w));
-    g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = fill; g.fillText(s, x, y, max);
+    s = String(s); g.font = px(size); let w = g.measureText(s).width;
+    if (max && w > max) { size *= Math.max(.66, max / w); g.font = px(size); while (s.length > 3 && g.measureText(s).width > max) s = s.slice(0, s.endsWith('…') ? -2 : -1).trimEnd() + '…'; }
+    g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = fill; g.fillText(s, x, y);
   }
   function bulbs(t) {                                // marquee lights chasing round the question
     if (!box) { const r = panel.getBoundingClientRect(), o = root.getBoundingClientRect(); box = [r.left - o.left, r.top - o.top, r.width, r.height]; }

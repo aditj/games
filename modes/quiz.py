@@ -93,7 +93,7 @@ def decoys(question, truth, have, n, rng):
         rng.shuffle(spare)
     taken, out = {key(truth), *map(key, have)}, []
     for w in near_numbers(truth, rng) + pool + spare + Q.SPARE["what"]:
-        if len(out) == n:
+        if len(out) >= n:
             break
         if key(w) not in taken:
             taken.add(key(w))
