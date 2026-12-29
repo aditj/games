@@ -291,7 +291,7 @@ function trial(t) {
     el.replaceChildren(h('div', 'drum', h('div', 'judge', '🥁')), h('h2', '', 'The Name Judge is thinking…'), people(calm ? -1 : beat));
   } else if (changed(el, ['verdict', t.out])) {
     if (!t.out) { el.replaceChildren(h('div', 'judge', '🧑‍⚖️'), h('h2', '', 'Case dismissed'), h('p', '', 'Everybody left. The judge is offended.')); return; }
-    hiss(.5, .6, 700); tone(330, 70, .6, 'square', .15); shake = 0;
+    hiss(.5, .6, 700); tone(330, 70, .6, 'square', .15);
     el.replaceChildren(h('small', '', '🧑‍⚖️ The Name Judge has spoken'), h('div', 'bad', bird(t.out.c, 'sad'), h('h2', t.out.n.length > 9 ? 'long' : '', t.out.n), h('div', 'stamp', 'KICKED')), h('p', 'line', t.out.line), h('small', '', `${t.out.how}. Come back with a better name.`));
   }
 }
