@@ -208,13 +208,14 @@ export function press(root) {
 }
 
 css('dial', `.fx-dial { display:inline-grid; place-items:center; width:1.9em; height:1.9em; border-radius:50%; background:conic-gradient(var(--ring,#ffd34d) calc(var(--p,1)*360deg),#0000 0) , var(--back,#0008); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; position:relative; transition:--p 1s linear }
-.fx-dial>span { display:grid; place-items:center; width:1.58em; height:1.58em; border-radius:50%; background:var(--back,#111) } .fx-dial.hot { --ring:var(--hot,#ff4d4d); --back:#d8262f !important; color:#fff }
+.fx-dial>span { display:grid; place-items:center; width:1.58em; height:1.58em; border-radius:50%; background:var(--back,#111) } .fx-dial.long>span { font-size:.74em; width:2.13em; height:2.13em }
+.fx-dial.hot { --ring:var(--hot,#ff4d4d); --back:#d8262f !important; color:#fff }
 @property --p { syntax:'<number>'; inherits:true; initial-value:1 }`);
 export function dial(cls = '') {
   const n = h('span'), el = h('div', 'fx-dial ' + cls, n); let max = 0, was = null; el.hidden = true;
   return {el, set(v, hot = 10) {
     if (v === null || v === undefined || v === '') { el.hidden = true; was = null; return; } if (v === was) return; if (was === null || v > was + 1) { max = v; el.style.transition = 'none'; el.style.setProperty('--p', 1); el.offsetWidth; el.style.transition = ''; }
-    el.hidden = false; n.textContent = v; el.style.setProperty('--p', max ? Math.max(0, (v - 1) / max) : 0); el.classList.toggle('hot', v <= hot); if (v <= hot && was !== null && !calm) n.animate([{transform: 'scale(1.35)'}, {transform: 'none'}], {duration: 320, easing: 'ease-out'}); was = v;
+    el.hidden = false; n.textContent = v; el.classList.toggle('long', v > 99); el.style.setProperty('--p', max ? Math.max(0, (v - 1) / max) : 0); el.classList.toggle('hot', v <= hot); if (v <= hot && was !== null && !calm) n.animate([{transform: 'scale(1.35)'}, {transform: 'none'}], {duration: 320, easing: 'ease-out'}); was = v;
   }};
 }
 

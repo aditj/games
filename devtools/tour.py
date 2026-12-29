@@ -2,6 +2,7 @@
 
     uv run devtools/tour.py PORT OUT [game ...]       # the server on PORT only serves the files
     PLAYERS=8 uv run devtools/tour.py ...              # 2 to 8 players instead of 5
+    CALM=1 uv run devtools/tour.py ...                 # with reduced motion
     MOST=1 uv run devtools/tour.py ...                 # every setting at its last choice
     uv run devtools/tour.py PORT OUT --perf [game ...]  # frame times at 1920x1080 instead of screenshots
 
@@ -30,6 +31,7 @@ async def open_page(b, path, w, h, phone=False):
     await b.cmd("Runtime.enable", sid); await b.cmd("Page.enable", sid)
     await b.cmd("Page.addScriptToEvaluateOnNewDocument", sid, source=FAKE)
     await b.cmd("Emulation.setDeviceMetricsOverride", sid, width=w, height=h, deviceScaleFactor=2 if phone else 1, mobile=phone)
+    if os.environ.get("CALM"): await b.cmd("Emulation.setEmulatedMedia", sid, features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
     if phone: await b.cmd("Emulation.setTouchEmulationEnabled", sid, enabled=True)
     await b.cmd("Page.navigate", sid, url=f"http://localhost:{b.port}{path}"); await asyncio.sleep(1)
     return p
@@ -181,7 +183,7 @@ async def ship(t):
     do(); await t.run(.2); await t.snap("ship-done", .2)
     for o in a.orders.values(): o["t"] = .05
     a.hull = 46; await t.run(.25); await t.snap("ship-miss", .3)
-    a.progress = a.goal // 2; await t.run(1.6); a.hull = 30; t.msg(t.ps[0], t="brace"); await t.snap("ship-asteroid", .4); a.brace["t"] = .05; await t.run(.2); await t.snap("ship-crash", .15)
+    a.progress = a.goal // 2; await t.run(1.6); a.hull = 30; t.msg(t.ps[0], t="brace"); await t.snap("ship-asteroid", .4); a.brace and a.brace.update(t=.05); await t.run(.2); await t.snap("ship-crash", .15)
     a.hull = .5; [o.update(t=.01) for o in a.orders.values()]; await t.run(.3); await t.snap("ship-result", 1.3)
 
 
