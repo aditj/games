@@ -49,7 +49,7 @@ export function screen(root, api) {
             g.globalAlpha = .35; g.fillStyle = s.color; g.beginPath(); g.arc(X(hx), Y(hy), k * .24, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(X(hx), Y(hy), k * .12, 0, 7); g.fill(); } }
         if (r.boom > 0) { g.fillStyle = `rgba(255,60,30,${r.boom})`; g.fillRect(w * i - u * 5, -u * 5, w + u * 10, H + u * 10); }
         r.pop = r.pop.filter(q => (q.t -= dt * 1.3) > 0); for (const q of r.pop) text(g, q.s, X(q.x), Y(q.y) - (1 - q.t) * u * 9, u * 6.5 * (1 + Math.max(0, q.t - .8)), q.c);
-        fitText(g, s.name, cx, H * .93, u * 6, w * .5); text(g, r.score, cx + w * .36, H * (i || n === 1 ? .13 : .13), u * 13, '#ffd34d'); if (s.out) text(g, 'Left the game', cx, H * .45, u * 6); g.restore();
+        fitText(g, s.name, cx, H * .93, u * 6, w * .5); text(g, r.score, n === 1 ? cx + w * .36 : W / 2 + (i ? 1 : -1) * u * 21, H * .13, u * 13, '#ffd34d'); if (s.out) text(g, 'Left the game', cx, H * .45, u * 6); g.restore();
       });
       if (n > 1) { const s = g.createLinearGradient(W / 2 - u, 0, W / 2 + u, 0); s.addColorStop(0, '#a87413'); s.addColorStop(.5, '#ffe08a'); s.addColorStop(1, '#a87413'); g.fillStyle = s; g.fillRect(W / 2 - u * .5, 0, u, H); }
       const left = Math.max(0, Math.ceil(LEN - t)); if (left !== last && left < 6 && left) api.tone(600, 590, .08); last = left; g.fillStyle = 'rgba(20,10,4,.75)'; g.beginPath(); g.arc(W / 2, u * 9, u * 8, 0, 7); g.fill(); g.strokeStyle = left < 6 ? '#ff5a4d' : '#ffd34d'; g.lineWidth = u * 1.1; g.beginPath(); g.arc(W / 2, u * 9, u * 7.2, -1.57, -1.57 + 6.283 * clamp(1 - t / LEN, 0, 1)); g.stroke(); text(g, left, W / 2, u * 9.4, u * 7.5, '#fff', 'center', null);
