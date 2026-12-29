@@ -43,7 +43,7 @@ PLACES = [
      [("concrete gnome", "🗿", 1), ("fishing line", "🎣", 0), ("lawn mower", "🚜", 1), ("garden fork", "🔱", 0), ("birdbath", "⛲", 1), ("slug pellets", "🐌", 0)]),
     ("a silent disco on a train", "the ticket inspector", "🚂",
      [("dining car", "🍽️"), ("sleeper cabin", "🛏️"), ("luggage van", "🧳"), ("DJ carriage", "💿"), ("driver's cab", "🚂"), ("tiny toilet", "🚽")],
-     [("suitcase", "🧳", 1), ("ticket punch", "🎟️", 0), ("coal shovel", "⛏️", 1), ("headphone wire", "🎧", 0), ("brass lamp", "🏮", 1), ("cold coffee", "☕", 0)]),
+     [("suitcase", "🧳", 1), ("ticket punch", "🎟️", 0), ("coal shovel", "⛏️", 1), ("aux cable", "🔌", 0), ("brass lamp", "🏮", 1), ("cold coffee", "☕", 0)]),
     ("an underwater ballet school", "Madame Splash", "🩰",
      [("mirror room", "🪞"), ("tutu store", "🩰"), ("submarine dock", "⚓"), ("jelly tank", "🪼"), ("piano hall", "🎼"), ("kelp bar", "🌿")],
      [("grand piano lid", "🎹", 1), ("ribbon", "🎀", 0), ("diving helmet", "🤿", 1), ("sea urchin", "🦔", 0), ("giant clam", "🐚", 1), ("hatpin", "📍", 0)]),
