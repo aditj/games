@@ -162,12 +162,12 @@ export class Swing {
       const y = up(now.p, w); if (y > .82) { a.since ||= now.t; a.low = now.t; a.done = false; continue; }
       const held = a.low - a.since; if (a.done || !a.since) { a.since = 0; continue; }
       if (now.t - a.low > .75) { a.since = 0; continue; }
-      if (y > .5) continue;
+      const prev = h.at(-2); if (y > .55 || (y > .22 && prev && up(prev.p, w) - y > .03)) continue;       // still on its way up: a bent elbow shows best near the top
       const path = h.filter(q => q.t >= a.low - .001 && q.p[w].ok); if (path.length < 2) continue;
       if (held < .1 && slot.n > 12) { a.done = true; continue; }
       let fast = 0; for (let i = 1; i < path.length; i++) { let k = i - 1; while (k > 0 && path[i].t - path[k].t < .055) k--; fast = Math.max(fast, (path[k].raw[w].y - path[i].raw[w].y) / (path[i].t - path[k].t) / z); }
       // A straight arm's elbow comes up half as far as its hand. Judge it where the forearm would show.
-      const bends = path.filter(q => up(q.p, w) < .82 && up(q.p, w) > -.1 && q.p[e].v > .3).map(q => (2 * up(q.p, e) - up(q.p, w))), bend = bends.length ? median(bends) : 0;
+      const bends = path.filter(q => up(q.p, w) < .82 && up(q.p, w) > -.1 && q.p[e].v > .3).map(q => (2 * up(q.p, e) - up(q.p, w))), bend = bends.length ? Math.max(...bends.slice(-2)) : 0;
       const both = up(now.p, other) < .72 && now.p[other].ok;
       if (y < -.35) a.done = true;                // over the top: decide on what we have
       if (both) { a.done = true; continue; }
@@ -176,7 +176,7 @@ export class Swing {
       if (fast < (this.easy ? Math.min(this.need, 1.5) : this.need)) { if (y < 0) { a.done = true; return {hint: 'Swing a bit faster'}; } continue; }
       const last = path.at(-1), first = path[0], dy = (first.p[w].y - last.p[w].y) / z, dx = (last.p[w].x - first.p[w].x - (last.p.sh.x - first.p.sh.x)) / z; if (dy < .3) continue;
       let spin = 0; if (path.length >= 5) { const tm = (first.t + last.t) / 2, m = path.reduce((q, r) => Math.abs(r.t - tm) < Math.abs(q.t - tm) ? r : q), d1 = (m.p[w].x - first.p[w].x) / z, d2 = (last.p[w].x - m.p[w].x) / z; spin = (d2 - d1) / dy; }
-      this.reset(); return {v: clamp(5.4 + Math.max(0, fast - this.need) * .55, 5.4, 11), ang: soft(dx / dy, .2), spin: soft(spin, .3), hand: side, fast};
+      this.reset(); return {v: clamp(5.4 + Math.max(0, fast - this.need) * .42, 5.4, 11), ang: soft(dx / dy, .2), spin: soft(spin, .3), hand: side, fast};
     }
     return null;
   }

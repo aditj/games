@@ -23,7 +23,7 @@ def tracking():
         caught, real, fake = (sum(v[i] for v in nights.values()) for i in range(3)) if "jitter" not in name else (0, 0, 0)
         if real:
             assert caught / real > .9, (name, nights)
-        most = {"bowl: other arm moves": 65, "hop: walking, seen as ducks": 16, "fruit: slashes": 20}.get(name, 6)
+        most = {"bowl: other arm moves": 25, "hop: walking, seen as ducks": 16, "fruit: slashes": 20}.get(name, 6)
         assert fake <= most, (name, nights)
     print("tracking: moves caught, others ignored, people kept apart, at 15 and 30 fps")
 
