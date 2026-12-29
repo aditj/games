@@ -409,7 +409,7 @@ export function phone(root, api) {
   function bet(s) {
     top.textContent = 'The final';
     if (s.bet != null) return body.replaceChildren(mid(h('h2', '', s.bet ? `You bet ${s.bet}` : 'Playing it safe'), h('p', '', 'Waiting for the others…')));
-    body.replaceChildren(h('h2', '', 'How well do you know everyone?'), h('p', '', 'Next you’ll match answers to people. Get at least half right and you win your bet. If not, you lose it.'), ...s.stakes.map((v, i) => { const b = btn(['No bet', `Bet ${v}`, `Bet ${v}`][i], () => api.send({t: 'bet', v: i}), 'opt'); b.style.background = [TEAL, BLUE, RED][i]; b.append(h('span', '', ['Play it safe', 'Feeling good', 'I know these people'][i])); return b; }), h('p', '', `You have ${s.score}. You can’t go below zero.`));
+    body.replaceChildren(h('h2', '', 'How well do you know everyone?'), h('p', '', 'Next you’ll match answers to people. Get at least half right and you win your bet. If not, you lose it.'), ...s.stakes.map((v, i) => { const n = h('strong', '', i ? `Bet ${v}` : 'No bet'), b = btn(n, () => api.send({t: 'bet', v: i}), 'opt'); n.style.cssText = 'flex:none;width:100px'; b.style.background = [TEAL, BLUE, RED][i]; b.append(h('span', '', ['Play it safe', 'Feeling good', 'I know these people'][i])); return b; }), h('p', '', `You have ${s.score}. You can’t go below zero.`));
   }
   function match(s) {
     top.textContent = 'Who wrote what?';
