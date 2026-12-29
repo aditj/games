@@ -11,7 +11,7 @@ async def m():
             await asyncio.sleep(1)
         else: return print("no tunnel", url)
         base=url.removesuffix("/play")
-        for p in ["/play","/lib.js","/games/fuse.js","/games/ship.js","/games/gallery.js","/games/heist.js","/games/mafia.js","/motion.js","/games/bowl.js","/games/hurdle.js","/games/dance.js","/games/fruit.js"]:
+        for p in ["/play","/lib.js","/fx.js","/ice.js","/body.js","/party.js","/settings.js","/noir.js","/motion.js"]+[f"/games/{g['id']}.js" for g in h["games"] if g["id"]!="ice"]:
             for _ in range(25):
                 try:
                     async with s.get(base+p) as r: print(p,r.status,r.content_type,len(await r.read())); break
