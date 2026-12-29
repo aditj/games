@@ -93,6 +93,7 @@ class Server:
         self.screen_count = 0
         self.phones = {}    # player id -> Client
         self.tokens = {}    # phone token -> player id
+        self.colors = {}    # phone token -> the colour they had when they were kicked
 
     # ---- pages -------------------------------------------------------------
     # Pages are read once at startup, so editing files can't disturb a live game.
@@ -184,13 +185,15 @@ class Server:
                 if cmd == "start":
                     self.hub.start()
                 elif cmd == "pick":
-                    self.hub.select(data.get("id"))
+                    self.hub.pick(data.get("id"), data.get("go") is True)
                 elif cmd == "addbot":
                     self.game.add_bot()
                 elif cmd == "rmbot":
                     self.game.remove_bot()
                 elif cmd == "lobby":
                     self.hub.to_lobby()
+                elif cmd == "trial":
+                    self.hub.start_trial()
                 elif cmd == "adult":
                     self.hub.set_adult(data.get("on") is True)
                 elif self.options(cmd, data):
@@ -227,10 +230,14 @@ class Server:
                 elif kind == "start":
                     self.hub.start()
                 elif kind == "pick":
-                    self.hub.select(data.get("id"))
+                    self.hub.pick(data.get("id"), data.get("go") is True)
                 elif kind == "lobby":
-                    if self.game.phase == "gameover" or (self.hub.active and self.hub.active.over):
+                    if self.hub.finished or self.hub.intro is not None:
                         self.hub.to_lobby()
+                elif kind == "trial" and not self.hub.active:
+                    self.hub.start_trial()
+                elif kind == "worst" and self.hub.trial:
+                    self.hub.trial.vote(client.player, data.get("id"))
                 else:
                     try:
                         self.hub.on_msg(client.player, data)
@@ -255,6 +262,8 @@ class Server:
     def kick(self, pid, why):
         """Send someone back to the join page. They can come straight back with a new name."""
         client = self.phones.pop(pid, None)
+        if pid in self.game.players:
+            self.colors.update({t: self.game.players[pid].color for t, i in self.tokens.items() if i == pid})
         self.tokens = {t: i for t, i in self.tokens.items() if i != pid}
         self.game.remove_player(pid)
         if client:
@@ -269,12 +278,18 @@ class Server:
         if not token:
             return
         p = self.game.players.get(self.tokens.get(token))
+        if not (self.hub.name_ok(name) or p and p.name == name):
+            client.send({"t": "badname", "why": "The Name Judge has banned that one for tonight. Try another."})
+            return
         if p is None:
             p = self.game.add_player(name)
             if p is None:
                 client.send({"t": "full"})
                 return
             self.tokens[token] = p.id
+            old = self.colors.pop(token, None)
+            if old and all(q.color != old for q in self.game.players.values()):
+                p.color = old
         p.name, p.connected, p.gone = name, True, 0.0
         old = self.phones.get(p.id)
         self.phones[p.id] = client
@@ -351,13 +366,14 @@ class Server:
             try:
                 self.hub.step(TICK)
                 n += 1
-                phase = (self.hub.active, self.game.phase, self.hub.sel)
+                phase = (self.hub.active, self.game.phase, self.hub.sel, self.hub.intro is None,
+                         self.hub.trial and self.hub.trial.phase)
                 self.broadcast(n, phase != last_phase)
                 last_phase = phase
             except Exception:         # keep the party going, but show the bug
                 import traceback
                 traceback.print_exc()
-                if self.hub.active:
+                if self.hub.active or self.hub.trial or self.hub.intro is not None:
                     self.hub.to_lobby()
 
     def broadcast(self, n, phase_changed):
@@ -400,8 +416,9 @@ class Server:
                                 droppable=not (now or fell))
 
 
-def make_app(url, wins=WINS_TO_TAKE_MATCH, tunnel_port=None, settings=None):
+def make_app(url, wins=WINS_TO_TAKE_MATCH, tunnel_port=None, settings=None, intro=0):
     srv = Server(url, wins, tunnel_port, settings)
+    srv.hub.intro_time = intro
     app = web.Application()
     app["srv"] = srv
     app.router.add_get("/", srv.page("screen.html"))
@@ -430,8 +447,9 @@ if __name__ == "__main__":
     ap.add_argument("--wins", type=int, default=WINS_TO_TAKE_MATCH, help="rounds needed to win")
     ap.add_argument("--tunnel", action="store_true",
                     help="make a temporary public link with cloudflared")
+    ap.add_argument("--intro", type=float, default=9, help="seconds of how to play before a new game (0 for none)")
     args = ap.parse_args()
     url = f"http://{args.ip or lan_ip()}:{args.port}/play"
     print(f"\n  Big screen:  http://localhost:{args.port}\n  Phones:      {url}\n", flush=True)
     web.run_app(make_app(url, max(1, args.wins), args.port if args.tunnel else None,
-                         Path(__file__).parent / "settings.json"), host="0.0.0.0", port=args.port, print=None)
+                         Path(__file__).parent / "settings.json", max(0, args.intro)), host="0.0.0.0", port=args.port, print=None)
