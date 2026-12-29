@@ -215,7 +215,7 @@ function intro(d) {
 }
 function trial(t, d) {
   if (!changed($('res'), ['trial', t.phase, t.people, t.pick, t.out])) return;
-  if (t.phase === 'verdict') { $('res').replaceChildren(...page(t.out ? [penguin(t.out.c, 'sad'), h('h2', '', `${t.out.n} is out!`), h('p', '', t.out.line), h('p', '', 'Your name is safe. For now.')] : [h('div', 'big', '🧑‍⚖️'), h('h2', '', 'Case dismissed')])); return; }
+  if (t.phase === 'verdict') { $('res').replaceChildren(...page(t.out ? [penguin(t.out.c, 'sad'), h('h2', '', `${t.out.n} is out!`), h('p', '', t.out.line), h('p', '', t.mine ? 'Your name is safe. For now.' : `${d.name}? Much better. The judge will allow it.`)] : [h('div', 'big', '🧑‍⚖️'), h('h2', '', 'Case dismissed')])); return; }
   if (t.phase === 'drum' || !t.mine) { $('res').replaceChildren(...page([h('div', 'big', '🥁'), h('h2', '', t.mine ? 'The judge is thinking…' : 'A name is on trial'), h('p', '', 'Watch the big screen.')])); return; }
   const list = h('div', '', ...t.people.map(p => { const b = button(p.id === t.pick ? 'on' : '', '', () => send({t: 'worst', id: p.id})); b.replaceChildren(penguin(p.c), h('b', '', p.n)); b.setAttribute('aria-pressed', p.id === t.pick); return b; }));
   list.id = 'votes'; $('res').replaceChildren(...page([h('h2', '', 'Tap the worst name'), list, h('p', '', t.pick ? 'Got it. You can still change your mind.' : 'You have ten seconds.')]));
