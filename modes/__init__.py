@@ -21,8 +21,26 @@ MODES = _find()
 ICE = {"id": "ice", "icon": "🧊", "name": "Thin Ice", "tag": "Shove and survive", "min": 2,
        "how": "Shove everyone else into the sea. The ice is melting, so don't take all day.",
        "adult": False, "camera": False, "settings": []}
+
+
+def ice_settings(wins):
+    """`wins` is what the server was started with (--wins), so that is what "normal" means."""
+    return [setting("wins", "Wins needed", sorted({3, 5, 7, 10, wins}), wins),
+            setting("melt", "Melting", ("slow", "normal", "fast"), "normal"),
+            setting("ice", "Ice", ("grippy", "normal", "slippery"), "normal"),
+            setting("items", "Power-ups", (True, False), True)]
+
+
+ICE["settings"] = ice_settings(5)
 CATALOG = [ICE] + [m.card() for m in MODES.values()]
 CARDS = {c["id"]: c for c in CATALOG}
+
+
+def changes(game, chosen):
+    """Only what differs from normal, so a new default (or --wins) isn't hidden by an old save."""
+    settings = CARDS[game]["settings"]
+    now = resolve(settings, chosen)
+    return {s["key"]: now[s["key"]] for s in settings if now[s["key"]] != s["default"]}
 
 
 class Hub:
@@ -34,9 +52,10 @@ class Hub:
         self.adult = False          # 18+ games: off every time the server starts
         self.chosen = {}            # game id -> {setting: value}
         self.rev = 0                # goes up whenever the lobby's list of games changes
+        ICE["settings"] = ice_settings(room.wins_needed)
         try:
             saved = json.loads(path.read_text()) if path else {}
-            self.chosen = {g: resolve(CARDS[g]["settings"], v) for g, v in saved.items() if g in CARDS}
+            self.chosen = {g: changes(g, v) for g, v in saved.items() if g in CARDS}
         except (OSError, ValueError, AttributeError):
             pass
 
@@ -49,9 +68,7 @@ class Hub:
     def set_option(self, game, key, value):
         if not self.idle or game not in CARDS:
             return
-        settings = CARDS[game]["settings"]
-        now = resolve(settings, {**self.chosen.get(game, {}), key: value})
-        self.remember({**self.chosen, game: now})
+        self.remember({**self.chosen, game: changes(game, {**self.chosen.get(game, {}), key: value})})
 
     def reset_options(self, game):
         if self.idle:

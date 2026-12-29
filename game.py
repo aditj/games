@@ -11,9 +11,10 @@ MID_RADIUS = 120.0        # size once the main melt is over
 MELT_DELAY = 4.0          # seconds before the ice starts melting
 MELT_TIME = 38.0          # seconds from START_RADIUS to MID_RADIUS
 FINAL_MELT_TIME = 14.0    # seconds from MID_RADIUS to nothing
+MELT_PACE = {"slow": 1.7, "normal": 1.0, "fast": 0.55}     # stretches both melt times
 PLAYER_RADIUS = 36.0
 ACCEL = 1350.0
-DRAG = 2.1                # lower = more slippery
+DRAG = {"grippy": 3.4, "normal": 2.1, "slippery": 1.4}     # lower = more slippery
 DASH_SPEED = 720.0
 DASH_COOLDOWN = 1.5
 DASH_PUNCH = 330.0        # extra shove when you hit someone mid-dash
@@ -59,7 +60,9 @@ class Player:
 class Game:
     def __init__(self, wins_needed=WINS_TO_TAKE_MATCH, seed=None):
         self.rng = random.Random(seed)
-        self.wins_needed = wins_needed
+        self.wins_needed = self.wins_default = wins_needed
+        self.opts = {}          # what the group changed in the lobby; the hub fills this in
+        self.drag, self.melt_pace, self.power_ups = DRAG["normal"], 1.0, True
         self.players = {}
         self.next_id = 1
         self.phase = "lobby"
@@ -115,6 +118,10 @@ class Game:
             return False
         for p in self.players.values():
             p.wins = p.kos = 0
+        self.wins_needed = self.opts.get("wins", self.wins_default)
+        self.drag = DRAG[self.opts.get("ice", "normal")]
+        self.melt_pace = MELT_PACE[self.opts.get("melt", "normal")]
+        self.power_ups = self.opts.get("items", True)
         self.round = 0
         self.champion = None
         self.start_round()
@@ -205,7 +212,7 @@ class Game:
                     self.start_round()
 
     def melt(self):
-        t = self.clock - MELT_DELAY
+        t = (self.clock - MELT_DELAY) / self.melt_pace
         if t <= 0:
             self.radius = START_RADIUS
         elif t < MELT_TIME:
@@ -231,7 +238,7 @@ class Game:
                 p.dash_cd = DASH_COOLDOWN * (0.4 if p.turbo_t > 0 else 1.0)
                 p.dash_t, p.dash_req = 0.3, 0.0
                 self.events.append({"k": "dash", "id": p.id})
-            k = math.exp(-DRAG * dt)
+            k = math.exp(-self.drag * dt)
             p.vx *= k
             p.vy *= k
             p.x += p.vx * dt
@@ -272,7 +279,7 @@ class Game:
     def spawn_items(self, dt):
         self.items = [i for i in self.items if math.hypot(i["x"], i["y"]) < self.radius - 15]
         self.item_timer -= dt
-        if self.item_timer <= 0:
+        if self.item_timer <= 0 and self.power_ups:
             self.item_timer = ITEM_EVERY
             if len(self.items) < MAX_ITEMS and self.radius > 150:
                 a = self.rng.random() * math.tau

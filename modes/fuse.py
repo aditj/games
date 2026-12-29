@@ -5,11 +5,10 @@ from pathlib import Path
 
 from wordfreq import top_n_list
 
-from .base import Mode
+from .base import Mode, setting
 
-LIVES = 2
-FUSE = (13.0, 22.0)      # seconds, hidden from players
-MIN_TURN = 5.0           # you always get at least this long
+# Seconds until the bang, hidden from players
+FUSE = {"short": (8.0, 14.0), "normal": (13.0, 22.0), "long": (22.0, 36.0)}
 
 COMMON = [w for w in top_n_list("en", 60000) if len(w) >= 3 and w.isascii() and w.isalpha()]
 WORDS = set(COMMON)
@@ -54,11 +53,17 @@ class Fuse(Mode):
     order = 30
     how = "The bomb is on your phone. Type a word containing its letters to pass it on before it blows."
     min_players = 2
+    SETTINGS = (
+        setting("lives", "Lives", (1, 2, 3, 5), 2),
+        setting("fuse", "Fuse", ("short", "normal", "long"), "normal"),
+        setting("least", "Shortest turn", (3, 5, 7), 5, "s"),            # you always get at least this long
+        setting("letters", "Letters", ("easy", "normal", "hard"), "normal"),
+    )
 
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
         self.rng.shuffle(self.ps)
-        self.lives = {p.id: LIVES for p in self.ps}
+        self.lives = {p.id: self.opt["lives"] for p in self.ps}
         self.used, self.turns = set(), 0
         self.cur = self.ps[0]
         self.typed = self.note = ""
@@ -79,9 +84,11 @@ class Fuse(Mode):
 
     def begin(self, fresh):
         self.turns += 1
-        hard = self.rng.random() < min(0.6, self.turns / 40)
+        # Normally the letters get harder as the game goes on.
+        odds = {"easy": 0, "normal": min(0.6, self.turns / 40), "hard": 1}[self.opt["letters"]]
+        hard = self.rng.random() < odds
         self.syl = self.rng.choice(HARD if hard else EASY)
-        self.fuse = self.rng.uniform(*FUSE) if fresh else max(self.fuse, MIN_TURN)
+        self.fuse = self.rng.uniform(*FUSE[self.opt["fuse"]]) if fresh else max(self.fuse, self.opt["least"])
         self.typed = self.note = ""
         self.phase, self.dirty = "turn", True
         self.bot_word = None
@@ -158,7 +165,7 @@ class Fuse(Mode):
         # `heat` drives the shaking without giving the exact time away.
         return {"phase": self.phase, "cur": self.cur.id, "syl": self.syl, "typed": self.typed,
                 "note": self.note, "last": self.last, "lives": self.lives,
-                "max": LIVES, "heat": round(max(0, 1 - self.fuse / 12), 1)}
+                "max": self.opt["lives"], "heat": round(max(0, 1 - self.fuse / 12), 1)}
 
     def phone(self, p):
         return {"phase": self.phase, "mine": p is self.cur, "cur": self.cur.name, "syl": self.syl,

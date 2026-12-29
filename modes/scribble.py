@@ -1,8 +1,8 @@
 """Scribble: one person draws, everyone else races to guess the word."""
 
-from .base import Mode
+from .base import Mode, setting
 
-CHOOSE, DRAW, REVEAL = 14.0, 75.0, 6.5
+REVEAL = 6.5
 MAX_POINTS = 40000
 EASY = """apple banana pizza house tree car sun moon star fish cat dog snake spider flower boat plane train key
 clock hat shoe sock cup spoon fork bed chair door window ladder book pencil balloon kite rainbow cloud snowman
@@ -24,6 +24,9 @@ climate change|global warming|identity theft|insomnia|homesick|jealousy|nostalgi
 procrastination|electricity|sunburn|hiccups|goosebumps|deja vu|daydream|hypnosis|allergy|gluten free|leap year
 lost luggage|terms and conditions|elevator music|photobomb|autocorrect|spoiler alert|inside job|loan shark
 elephant in the room|piece of cake|raining cats and dogs|third wheel|wild goose chase|bucket list|night owl""".replace("\n", "|").split("|")
+
+LEVELS = {"Easy": EASY, "Medium": MEDIUM, "Hard": HARD}
+MIX = {"easy": ("Easy",) * 3, "mixed": ("Easy", "Medium", "Hard"), "hard": ("Hard",) * 3}
 
 
 def norm(s):
@@ -47,12 +50,19 @@ class Scribble(Mode):
     how = "One person draws on their phone, live on the big screen. Everyone else races to type the word."
     min_players = 2
     bots_ok = False
+    SETTINGS = (
+        setting("draw", "Drawing time", (45, 75, 120, 180), 75, "s"),
+        setting("choose", "Time to pick a word", (8, 14, 25), 14, "s"),
+        setting("turns", "Turns each", ("auto", 1, 2, 3), "auto"),       # auto: 2 for up to five players, else 1
+        setting("words", "Words", ("easy", "mixed", "hard"), "mixed"),
+        setting("hints", "Letter hints", (True, False), True),
+    )
 
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
         order = self.ps[:]
         self.rng.shuffle(order)
-        self.rounds = 2 if len(order) <= 5 else 1
+        self.rounds = self.opt["turns"] if self.opt["turns"] != "auto" else 2 if len(order) <= 5 else 1
         self.queue = order * self.rounds
         self.turns, self.turn = len(self.queue), 0
         self.used = set()
@@ -72,15 +82,17 @@ class Scribble(Mode):
         self.got, self.gain, self.notes, self.feed = [], {}, {}, []
         self.art = {self.cur.id: []}
         self.points, self.gone = 0, 0.0
-        self.options = [self.rng.choice([w for w in words if w not in self.used] or words)
-                        for words in (EASY, MEDIUM, HARD)]
-        self.phase, self.timer = "choose", CHOOSE
+        self.levels, self.options = MIX[self.opt["words"]], []
+        for level in self.levels:
+            words = [w for w in LEVELS[level] if w not in self.options]
+            self.options.append(self.rng.choice([w for w in words if w not in self.used] or words))
+        self.phase, self.timer = "choose", self.opt["choose"]
         self.event("turn")
 
     def begin(self, i):
         self.word = self.options[i]
         self.used.add(self.word)
-        self.phase, self.timer = "draw", DRAW
+        self.phase, self.timer = "draw", self.opt["draw"]
         self.event("go")
 
     def end(self):
@@ -109,9 +121,9 @@ class Scribble(Mode):
                 self.begin(0)
         elif self.timer <= 0 or (self.got and not self.waiting()):
             self.end()
-        else:
+        elif self.opt["hints"]:
             letters = [i for i, c in enumerate(self.word) if c.isalnum()]
-            due = sum(self.timer < DRAW * f for f in (0.6, 0.4, 0.22))
+            due = sum(self.timer < self.opt["draw"] * f for f in (0.6, 0.4, 0.22))
             if len(self.shown) < min(due, len(letters) // 3):
                 self.shown.add(self.rng.choice([i for i in letters if i not in self.shown]))
                 self.dirty = True
@@ -156,7 +168,7 @@ class Scribble(Mode):
         if not g:
             return
         if g == w:
-            self.gain[p.id] = 100 + round(400 * max(0, self.timer) / DRAW / 10) * 10 + (50 if not self.got else 0)
+            self.gain[p.id] = 100 + round(400 * max(0, self.timer) / self.opt["draw"] / 10) * 10 + (50 if not self.got else 0)
             self.got.append(p.id)
             self.notes[p.id] = ""
             self.feed.append({"id": p.id, "ok": True, "w": ""})
@@ -184,7 +196,7 @@ class Scribble(Mode):
                "turn": self.turn, "mask": self.mask(), "got": p.id in self.got, "note": self.notes.get(p.id, ""),
                "score": self.scores[p.id], "gain": self.gain.get(p.id, 0)}
         if mine and self.phase == "choose":
-            out["options"] = self.options
+            out["options"], out["levels"] = self.options, self.levels
         if mine or self.phase == "reveal":
             out["word"] = self.word
         if mine:

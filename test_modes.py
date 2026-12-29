@@ -7,7 +7,7 @@ from collections import Counter, deque
 
 from game import Game
 from modes import CATALOG, MODES, Hub
-from modes import fuse, heist, mafia
+from modes import fuse, heist
 
 DT = 1 / 60
 
@@ -175,15 +175,15 @@ def mafia_game():
             days[m.day] += 1
             if n <= 6:
                 assert m.day >= 2 or m.won in ("town", "jester")
-                assert ("jester" in m.role.values()) == (mafia.JESTER and n >= 5)
+                assert ("jester" in m.role.values()) == (m.opt["jester"] and n >= 5)
                 if m.won == "jester":
                     assert next(p for p, r in m.role.items() if r == "jester") not in m.living
     print("mafia, everyone guessing at random:", {n: {w: f"{won[n, w] / 40:.0%}" for w in ("town", "mafia", "jester")} for n in (4, 5, 6, 7, 8)},
           f"longest {max(times):.0f}s, nights {dict(sorted(days.items()))}")
 
     # The Jester (off by default) wins if voted out, but not if killed at night.
-    default, mafia.JESTER = mafia.JESTER, True
     hub, ps = setup("mafia", 5, seed=2)
+    hub.set_option("mafia", "jester", True)
     hub.start()
     m = hub.active
     clown = next(p for p in ps if m.role[p.id] == "jester")
@@ -204,7 +204,6 @@ def mafia_game():
     while m.phase != "talk":
         hub.step(DT)
     assert clown.id not in m.living and m.winner() is None
-    mafia.JESTER = default
     hub, ps = setup("mafia", 5)
     hub.start()
     print("dealt by default:", hub.active.mix)

@@ -24,7 +24,8 @@ css('scribble', `
 .sb .paper { width:100%; max-width:min(100%,58dvh); aspect-ratio:1; margin:0 auto; background:#fffdf7; touch-action:none; display:block; border-radius:8px; flex:none; box-shadow:0 8px 0 #17418f,0 12px 20px #0b1c4a88 }
 .sb .tools { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding-top:8px } .sb .tools button { width:42px; height:42px; padding:0; border-radius:50%; border:3px solid #fff; font-size:17px; box-shadow:0 4px 0 #17418f,inset 0 -6px 8px #0003,inset 0 5px 6px #fff5; transition:transform .15s } .sb .tools button.on { outline:4px solid #ffd34d; transform:translateY(-4px) scale(1.08) } .sb .tools .w { background:#fff; color:#1b2a4a } .sb .tools .w::before { content:''; display:block; width:var(--dot); height:var(--dot); border-radius:50%; background:#1b2a4a; margin:auto }
 .sb .row { display:flex; gap:8px } .sb .row button { flex:1; padding:12px 6px; font-size:19px; background:#17418f; color:#fff; box-shadow:0 4px 0 #0f2d66 }
-.sb .mask { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:10px 0 } .sb .mask i { font:900 25px/1 ${HAND}; width:29px; height:39px; display:grid; place-items:center; background:linear-gradient(#ffe9bd,#f1cd8c); color:#3b2411; border-radius:6px; box-shadow:0 4px 0 #b98743 } .sb .mask i.blank { background:#17418f; box-shadow:inset 0 3px 5px #0a245c } .sb .mask i.gap { width:12px; background:none; box-shadow:none }
+.sb .mask { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:10px 0 } .sb .mask .wd { display:flex; gap:4px } .sb .mask { gap:10px 18px !important }
+.sb .mask i { font:900 25px/1 ${HAND}; width:29px; height:39px; display:grid; place-items:center; background:linear-gradient(#ffe9bd,#f1cd8c); color:#3b2411; border-radius:6px; box-shadow:0 4px 0 #b98743 } .sb .mask i.blank { background:#17418f; box-shadow:inset 0 3px 5px #0a245c } .sb .mask i.gap { width:12px; background:none; box-shadow:none }
 .sb form { display:flex; flex-direction:column; gap:12px } .sb form button,.sb .opt { box-shadow:0 6px 0 #b98006 } .sb input { box-shadow:inset 0 3px 6px #1b2a4a44 } .sb .opt { font-size:26px; padding:20px 12px; background:#fff6a8; color:#2a2a18; box-shadow:0 7px 14px #0b1c4a77; border-radius:3px 3px 22px 3px } .sb .opt:nth-of-type(2) { background:#ffd0dd; transform:rotate(.8deg) } .sb .opt:nth-of-type(3) { background:#c9f2d0; transform:rotate(-.8deg) } .sb .opt small { display:block; font-size:15px; font-weight:700 }
 .sb .face { width:210px; height:210px; margin:18px auto 0; flex:none }
 .sb.got { background-color:#1f8f58 } .sb.got .clk { background:#0f5c36 } .sb.got h2 { text-shadow:none } .sb .gain { font-size:76px; line-height:1; font-weight:900; color:#ffd34d; text-shadow:0 4px 0 #0005; text-align:center; animation:sb-in .5s cubic-bezier(.3,1.7,.5,1) } .sb .gain + p { text-align:center } @keyframes sb-in { from { transform:scale(.2) rotate(-14deg) } }
@@ -107,7 +108,7 @@ export function phone(root, api) {
     hue = s.color; clk.textContent = s.phase === 'reveal' ? '' : s.timer; clk.classList.toggle('hot', s.timer <= 10); const k = [s.turn, s.phase, s.mine, s.got && s.phase === 'draw'].join();
     if (k !== key) {
       key = k; if (live) { lift(); live = false; } box.classList.toggle('got', s.got && s.phase === 'draw');
-      if (s.phase === 'choose') box.replaceChildren(...(s.mine ? [h('h2', '', clk, 'Your turn! Pick a word to draw'), ...s.options.map((o, i) => { const b = btn(o, () => api.send({t: 'choose', i}), 'opt'); b.append(h('small', '', ['Easy', 'Medium', 'Hard'][i])); return b; })] : [h('h2', '', clk, `${s.who} is choosing a word…`), h('p', '', 'Watch the big screen and get ready to type.'), face('ok')]));
+      if (s.phase === 'choose') box.replaceChildren(...(s.mine ? [h('h2', '', clk, 'Your turn! Pick a word to draw'), ...s.options.map((o, i) => { const b = btn(o, () => api.send({t: 'choose', i}), 'opt'); b.append(h('small', '', s.levels[i])); return b; })] : [h('h2', '', clk, `${s.who} is choosing a word…`), h('p', '', 'Watch the big screen and get ready to type.'), face('ok')]));
       else if (s.phase === 'reveal') box.replaceChildren(h('h2', '', s.word ? `It was “${s.word}”` : 'Drawing skipped'), h('div', 'gain', '+' + s.gain), h('p', '', `${s.score} points in total`), face(s.gain ? 'happy' : 'sad'));
       else if (s.mine) drawing(s);
       else if (s.got) box.replaceChildren(h('h2', '', clk, 'You got it!'), h('div', 'gain', '+' + s.gain), h('p', '', 'Shh. Don’t say it out loud.'), face('happy'));
@@ -115,6 +116,6 @@ export function phone(root, api) {
     }
     if (s.phase !== 'draw') return;
     if (s.mine) found.textContent = s.found ? `${s.found} guessed it!` : 'No letters or numbers, please.';
-    else if (!s.got) { if (changed(mask, s.mask)) letters(mask, s.mask); note.textContent = s.note; }
+    else if (!s.got) { if (changed(mask, s.mask)) mask.replaceChildren(...s.mask.split(' ').map(w => { const e = h('div', 'wd'); letters(e, w); return e; })); note.textContent = s.note; }
   }, event() {}, stop() { clearInterval(timer); }};
 }

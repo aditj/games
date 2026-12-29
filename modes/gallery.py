@@ -1,8 +1,7 @@
 """Fraud Gallery: draw something absurd, invent fake titles, spot the real one."""
 
-from .base import Mode
+from .base import Mode, setting
 
-DRAW, TITLE, VOTE, REVEAL = 80.0, 45.0, 30.0, 11.0
 MAX_POINTS = 30000
 PROMPTS = """a haunted sandwich
 the moon calling in sick
@@ -77,6 +76,13 @@ class Gallery(Mode):
     how = "Everyone draws a secret, ridiculous title. Then invent fake titles for each picture and vote for the real one."
     min_players = 3
     bots_ok = False
+    SETTINGS = (
+        setting("draw", "Drawing time", (60, 80, 120, 180), 80, "s"),
+        setting("title", "Time to write a fake", (30, 45, 75), 45, "s"),
+        setting("vote", "Voting time", (20, 30, 45), 30, "s"),
+        setting("reveal", "Time to see who lied", (7, 11, 16), 11, "s"),
+        setting("least", "Titles to choose from, at least", (3, 4, 6), 3),   # the house adds fakes to get there
+    )
 
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
@@ -86,7 +92,7 @@ class Gallery(Mode):
         self.done = set()
         self.queue, self.now, self.shown = [], None, 0
         self.fakes, self.votes, self.options, self.notes, self.gain = {}, {}, [], {}, {}
-        self.go("draw", DRAW)
+        self.go("draw", self.opt["draw"])
 
     def go(self, phase, seconds):
         self.phase, self.timer = phase, seconds
@@ -133,17 +139,17 @@ class Gallery(Mode):
         self.now = self.queue.pop(0)
         self.shown += 1
         self.fakes, self.votes, self.options, self.notes, self.gain = {}, {}, [], {}, {}
-        self.go("title", TITLE)
+        self.go("title", self.opt["title"])
 
     def open_vote(self):
         self.options = [{"text": self.prompt[self.now], "by": None}]
         self.options += [{"text": t, "by": pid} for pid, t in self.fakes.items()]
         used = {norm(o["text"]) for o in self.options}
         spare = [t for t in PROMPTS if norm(t) not in used and t not in self.prompt.values()]
-        while len(self.options) < 3:           # quiet group: the house fills in
+        while len(self.options) < self.opt["least"]:    # quiet group: the house fills in
             self.options.append({"text": spare.pop(self.rng.randrange(len(spare))), "by": 0})
         self.rng.shuffle(self.options)
-        self.go("vote", VOTE)
+        self.go("vote", self.opt["vote"])
 
     def tally(self):
         self.gain = {p.id: 0 for p in self.ps}
@@ -156,7 +162,7 @@ class Gallery(Mode):
                 self.gain[by] += 500
         for pid, g in self.gain.items():
             self.scores[pid] += g
-        self.go("reveal", REVEAL)
+        self.go("reveal", self.opt["reveal"])
 
     def on_msg(self, p, d):
         kind, art = d["t"], self.art[p.id]

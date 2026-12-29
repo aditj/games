@@ -1,8 +1,9 @@
 """Ship Happens: co-op panic. Your orders are for somebody else's controls."""
 
-from .base import Mode
+from .base import Mode, setting
 
-SECTORS = 6
+PACE = {"relaxed": 1.5, "normal": 1.0, "frantic": 0.7}       # how long each order waits
+HARM = {"tough": 0.5, "normal": 1.0, "fragile": 1.6}         # how much each mistake hurts
 WHAT_A = ("Turbo Quantum Plasma Cosmic Hyper Emergency Lunar Atomic Wobbly Backup Sonic Forbidden "
           "Inverted Moist Tactical Vintage Magnetic Suspicious Gravity Haunted").split()
 WHAT_B = ("Kettle Toaster Flange Trombone Sprocket Hamster Waffler Teapot Gizmo Bagpipes Noodle Antenna "
@@ -16,6 +17,13 @@ class Ship(Mode):
     how = "One crew, one falling-apart ship. Orders on your phone are usually for someone else's controls, so shout!"
     min_players = 1
     bots_ok = False
+    SETTINGS = (
+        setting("sectors", "Sectors to get home", (3, 6, 9), 6),
+        setting("pace", "Orders", ("relaxed", "normal", "frantic"), "normal"),
+        setting("hull", "Ship", ("tough", "normal", "fragile"), "normal"),
+        setting("rest", "Break between sectors", (3, 4.5, 8), 4.5, "s"),
+        setting("rocks", "Asteroids", (True, False), True),
+    )
 
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
@@ -25,7 +33,7 @@ class Ship(Mode):
     # ---- setup ---------------------------------------------------------------
     def next_sector(self):
         self.sector += 1
-        self.phase, self.timer = "warp", 4.5
+        self.phase, self.timer = "warp", self.opt["rest"]
         self.progress, self.goal = 0, 6 + 3 * len(self.ps)
         self.orders, self.gap = {}, {p.id: self.rng.uniform(0, 1.2) for p in self.ps}
         self.brace, self.braced = None, False
@@ -45,7 +53,7 @@ class Ship(Mode):
         self.dirty = True
 
     def patience(self):
-        return max(6.0, 13.5 - 1.4 * self.sector)
+        return max(6.0, 13.5 - 1.4 * self.sector) * PACE[self.opt["pace"]]
 
     def new_order(self, p):
         busy = {o["ctl"] for o in self.orders.values()}
@@ -73,7 +81,7 @@ class Ship(Mode):
 
     # ---- play ------------------------------------------------------------------
     def hurt(self, amount):
-        self.hull = max(0.0, self.hull - amount)
+        self.hull = max(0.0, self.hull - amount * HARM[self.opt["hull"]])
 
     def step(self, dt):
         if self.phase == "warp":
@@ -110,7 +118,7 @@ class Ship(Mode):
                 self.hurt(15)
                 self.buzz += [(pid, "out") for pid in here]
                 self.event("crash")
-        elif not self.braced and self.progress >= self.goal // 2 and here:
+        elif self.opt["rocks"] and not self.braced and self.progress >= self.goal // 2 and here:
             self.braced = True
             self.brace = {"t": 5.0, "left": set(here)}
             self.event("asteroid")
@@ -118,7 +126,7 @@ class Ship(Mode):
             self.finish(f"Lost in sector {self.sector}", f"The crew followed {self.done_total} orders",
                         " orders")
         elif self.progress >= self.goal:
-            if self.sector >= SECTORS:
+            if self.sector >= self.opt["sectors"]:
                 self.finish("You made it home!", f"{round(self.hull)}% of the ship made it too", " orders")
                 return
             self.hull = min(100.0, self.hull + 18)
@@ -152,7 +160,7 @@ class Ship(Mode):
             self.dirty = True
 
     def screen(self):
-        return {"phase": self.phase, "sector": self.sector, "sectors": SECTORS, "hull": round(self.hull),
+        return {"phase": self.phase, "sector": self.sector, "sectors": self.opt["sectors"], "hull": round(self.hull),
                 "p": self.progress / self.goal, "timer": round(self.timer, 1),
                 "brace": self.brace and {"t": round(self.brace["t"], 1),
                                          "left": sorted(self.brace["left"])}}

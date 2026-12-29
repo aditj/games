@@ -20,7 +20,7 @@ export function changed(el, value) {
 export function strip(el, ps, extra = () => '', on = () => false, look = {}) {
   if (!changed(el, ps.map(p => [p.id, p.n, p.c, p.s, p.on, extra(p), on(p), look.mood?.(p)]))) return;
   css('strip', `.strip div { transition:border-color .2s,transform .25s cubic-bezier(.3,1.7,.5,1),background .2s; background:#0b0f16d9 !important } .strip div.on { transform:translateY(-.5vw); background:#0b0f16f5 !important }
-.strip div>i { width:2.7vw; height:2.7vw; border:0; margin:-.35vw 0 -.35vw -.35vw } .strip b { font-size:1.4vw } .strip span { font-size:1.45vw } .strip em { font-size:1.15vw; color:#fff }`);
+.strip div>i { width:2.7vw; height:2.7vw; border:0; margin:-.35vw 0 -.35vw -.35vw } .strip b { font-size:1.4vw } .strip span { font-size:1.45vw } .strip em { position:absolute; right:.5vw; top:-1.05vw; font-size:1.1vw; line-height:1; padding:.32vw .6vw; border-radius:.8vw; background:#ffd34d; color:#17130a; box-shadow:0 .2vw .5vw #0008 } .strip div { position:relative }`);
   el.className = 'strip';
   const row = el._row ??= new Map(), ids = ps.map(p => p.id).join();
   if (el._ids !== ids) { el._ids = ids; row.clear(); el.replaceChildren(...ps.map(p => { const r = {i: h('i'), b: h('b'), s: h('span'), e: h('em')}; r.box = h('div', '', r.i, r.b, r.s, r.e); row.set(p.id, r); return r.box; })); }

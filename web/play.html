@@ -65,6 +65,7 @@
 <div id="flash"></div>
 <script type="module">
 import {h, changed} from '/lib.js';
+import {settingsSheet} from '/settings.js';
 const GAMES = {};                             // games load themselves from the lobby's list
 const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
 let catalog = [], view = null, viewKey = null;
@@ -103,7 +104,7 @@ function connect() {
   };
 }
 function leave(why) {
-  playing = false; clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  tune.update(null); playing = false; clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); ws = null; }
   view?.stop(); view = null; viewKey = null; only('join'); $('note').textContent = why;
 }
 let awake = null;                              // keep the phone's screen on while playing
@@ -113,10 +114,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release(); else if (playing && (!ws || ws.readyState > 1)) connect();
 });
 const send = o => ws?.readyState === 1 && ws.send(JSON.stringify(o));
+const tune = settingsSheet(send); $('how').after(tune.button);
 
 function say(t) { $('say').hidden = !t; if ($('say').textContent !== t) $('say').textContent = t; }
 function show(d) {
   me = d; $('note').textContent = '';
+  tune.update(!d.mode && d.phase === 'lobby' && catalog.find(c => c.id === d.sel));
   document.documentElement.style.setProperty('--me', d.color);
   const key = d.mode && d.in && !d.over ? d.mode : null;
   if (key && !GAMES[key]) return;

@@ -74,6 +74,7 @@
 <script type="module">
 import {h, changed} from '/lib.js';
 import {iceScene} from '/ice.js';
+import {settingsSheet} from '/settings.js';
 const GAMES = {};                             // games load themselves from the lobby's list
 const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
 let me = 0, catalog = [], view = null, viewKey = null;
@@ -99,6 +100,7 @@ const send = (t, more) => ws.readyState === 1 && ws.send(JSON.stringify({t, ...m
 for (const id of ['start', 'addbot', 'rmbot', 'lobby'])
   $(id).onclick = e => { send(id); e.currentTarget.blur(); };
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+const tune = settingsSheet(m => send(m.t, m)); $('start').after(tune.button);
 
 // ---- sound ----
 let ac = null, muted = true;
@@ -128,6 +130,7 @@ const ice = iceScene($('c'), {tone, hiss, calm});          // Thin Ice and the l
 // ---- side panels ----
 let sig = '';
 function show() {
+  tune.update(!S.mode && S.phase === 'lobby' && catalog.find(c => c.id === S.sel));
   const key = S.mode && !S.over ? S.mode : null;
   if (key && !GAMES[key]) return;                // still loading
   if (key !== viewKey) {                       // swap the running game in or out
