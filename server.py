@@ -414,7 +414,7 @@ def make_app(url, wins=WINS_TO_TAKE_MATCH, tunnel_port=None, settings=None):
                        ("vision_wasm_internal.wasm", "application/wasm"),
                        ("pose_landmarker_full.task", "application/octet-stream")):
         app.router.add_get("/vendor/" + name, srv.asset("vendor/" + name, kind))
-    for path in ["lib.js", "motion.js"] + [f"games/{m}.js" for m in MODES]:
+    for path in [f.name for f in STATIC.glob("*.js")] + [f"games/{m}.js" for m in MODES]:
         app.router.add_get("/" + path, srv.script(path))
     app.router.add_get("/ws/screen", srv.screen_ws)
     app.router.add_get("/ws/play", srv.phone_ws)

@@ -1,15 +1,24 @@
 import asyncio, aiohttp, json, random, math, sys
-sys.path.insert(0, sys.argv[1])
-NAMES=["Lena","Maya","Theo","Priya","Sam"]
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent)); sys.path.insert(0, str(Path(__file__).parent))
+# uv run devtools/friends.py PORT [HOW_MANY]   scripted players who join and play whatever game is on
+PORT = int(sys.argv[1]); COUNT = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+def extra(mode, d, i):
+    """A new game adds devtools/players/<id>.py with act(d, i) -> list of messages to send."""
+    try: act = __import__(f"players.{mode}", fromlist=["act"]).act
+    except ModuleNotFoundError: return []
+    return act(d, i) or []
+NAMES=["Lena","Maya","Theo","Priya","Sam","Noor","Iris"]
 JEST=[None]
 orders={}   # shared "shouting"
 async def one(s,i):
-    async with s.ws_connect("http://127.0.0.1:8090/ws/play") as ws:
+    async with s.ws_connect(f"http://127.0.0.1:{PORT}/ws/play") as ws:
         await ws.send_json({"t":"join","token":f"fr{i}","name":NAMES[i]}); key=None; did=set()
         async for m in ws:
             d=json.loads(m.data)
             if d.get("t")!="me" or not d.get("mode") or d.get("over") or not d.get("in"): continue
             mode=d["mode"]; send=ws.send_json
+            for msg in extra(mode, d, i): await send(msg)
             if mode=="fuse" and d["mine"] and d["phase"]=="turn" and random.random()<.05:
                 from modes.fuse import BOT_WORDS
                 await send({"t":"word","w":random.choice([w for w in BOT_WORDS if d["syl"] in w] or ["x"])})
@@ -46,5 +55,5 @@ async def one(s,i):
             if mode=="heist" and random.random()<.15:
                 a=random.random()*6.28; r=random.choice([.5,1]); await send({"t":"i","x":r*math.cos(a),"y":r*math.sin(a)})
 async def main():
-    async with aiohttp.ClientSession() as s: await asyncio.gather(*(one(s,i) for i in range(3)))
+    async with aiohttp.ClientSession() as s: await asyncio.gather(*(one(s,i) for i in range(COUNT)))
 asyncio.run(main())
