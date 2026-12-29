@@ -34,15 +34,15 @@ css('ship', `
 const SPACE = `uniform float go, warp, bad, sec;
 vec3 hue(float s){ return .5+.5*cos(6.283*(vec3(.02,.30,.52)+s*vec3(.21,.13,.29))); }
 void main(){
-  vec2 p=vec2(uv.x*R.x/R.y,uv.y); vec3 a=vec3(.018,.045,.11), b=mix(vec3(.05,.30,.38),hue(sec*.37)*.42,.45), c=mix(vec3(.95,.45,.16),hue(sec*.61+.3),.35);
+  vec2 p=vec2(uv.x*R.x/R.y,uv.y); vec3 a=vec3(.018,.045,.11), b=mix(vec3(.05,.30,.38),hue(sec*.37)*.42,.25), c=mix(vec3(.95,.45,.16),hue(sec*.61+.3),.2);
   vec2 q=p*1.5+vec2(go*.05,sec*3.7); float n=fbm(q+fbm(q*1.7)*.9), m=fbm(q*2.3+n*1.4+4.);
   vec3 col=mix(a,b,smoothstep(.32,.78,n)); col+=c*pow(smoothstep(.45,.95,m*n*1.75+.12*uv.y),2.)*.75; col*=.75+.35*uv.y;
   for(int i=0;i<3;i++){ float f=float(i), z=26.-f*7.; vec2 s=vec2(p.x+go*(.022+f*.05),p.y+f*.37)*z; float st=mix(1.,.07,warp); s.x*=st; vec2 id=floor(s); float r=hash(id+f*17.); vec2 o=fract(s)-.5-vec2(0.,(hash(id+3.)-.5)*.7); o.x*=mix(1.,.55,warp);
     float d=length(o*vec2(1.,mix(1.,7.,warp))); col+=step(.80,r)*smoothstep(.075+.05*f*.6,0.,d)*mix(vec3(.75,.88,1.),vec3(1.,.82,.6),hash(id+9.))*(.55+.3*f)*(1.+warp); }
   float side=mod(sec,2.); vec2 pc=vec2((side>.5?1.46:.30)-go*.0035+sec*.0,side>.5?.70:.76); float pr=side>.5?.21:.15; vec2 e=p-pc; float d=length(e);
-  if(d<pr){ vec3 nrm=vec3(e/pr,sqrt(max(0.,1.-dot(e,e)/(pr*pr)))); float l=clamp(dot(nrm,normalize(vec3(-.6,.5,.55))),0.,1.); float band=noise(vec2(nrm.x*1.5+T*.01,nrm.y*9.+fbm(nrm.xy*4.+T*.01)*2.2)); vec3 k=mix(hue(sec*.29+.1),hue(sec*.29+.32),band)*.95+.05; col=k*(.05+1.05*l)+vec3(.4,.6,.7)*pow(1.-nrm.z,3.)*.5*l; }
-  col+=hue(sec*.29+.1)*exp(-max(d-pr,0.)*24.)*.20*step(pr,d);
-  vec2 rg=mat2(.95,-.31,.31,.95)*e; rg.y*=4.6; float rd=length(rg); if(side>.5&&(d>pr||rg.y<0.)) col=mix(col,hue(sec*.29+.2)*(.6+.4*noise(vec2(rd*90.,1.))),smoothstep(pr*1.32,pr*1.37,rd)*smoothstep(pr*2.05,pr*1.95,rd)*.62);
+  if(d<pr){ vec3 nrm=vec3(e/pr,sqrt(max(0.,1.-dot(e,e)/(pr*pr)))); float l=clamp(dot(nrm,normalize(vec3(-.6,.5,.55))),0.,1.); float band=noise(vec2(nrm.x*1.5+T*.01,nrm.y*9.+fbm(nrm.xy*4.+T*.01)*2.2)); vec3 k=mix(hue(sec*.29+.42),hue(sec*.29+.62),band)*.95+.05; col=k*(.05+1.05*l)+vec3(.4,.6,.7)*pow(1.-nrm.z,3.)*.5*l; }
+  col+=hue(sec*.29+.42)*exp(-max(d-pr,0.)*24.)*.20*step(pr,d);
+  vec2 rg=mat2(.95,-.31,.31,.95)*e; rg.y*=4.6; float rd=length(rg); if(side>.5&&(d>pr||rg.y<0.)) col=mix(col,hue(sec*.29+.5)*(.6+.4*noise(vec2(rd*90.,1.))),smoothstep(pr*1.32,pr*1.37,rd)*smoothstep(pr*2.05,pr*1.95,rd)*.62);
   col=mix(col,col*vec3(1.35,.42,.36)+vec3(.10,.0,.0),bad); col*=1.-.42*pow(length(uv-.5)*1.3,2.6); gl_FragColor=vec4(col,1.);
 }`;
 // The hull, painted once. The layer is 120 x 76 units with the middle of the ship in the middle.
