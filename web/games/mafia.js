@@ -13,7 +13,7 @@ css('mafia', `
 .maf .line { font:italic 600 2.35vw/1.38 Baskerville,Georgia,serif; text-wrap:pretty; min-height:16vh; text-shadow:0 .1vw .6vw #000 }
 .maf .line span { opacity:0; transition:opacity .25s } .maf .line span.in { opacity:1 }
 .maf .clock { position:absolute; right:2.6vw; top:3.4vh; font:900 3.1vw/1 ${TYPE}; --ring:#e0b04c; --back:#1c1411; --hot:#ff5a48; box-shadow:0 .5vw 1.6vw #000a,0 0 0 .3vw #6b4a1e,0 0 0 .42vw #2a1a0c }
-.maf .cards { position:absolute; left:2.4vw; right:2.4vw; bottom:2.6vh; display:flex; gap:.9vw; align-items:flex-end } .awake .maf .cards { right:36vw }
+.maf .cards { position:absolute; left:2.4vw; right:2.4vw; bottom:2.6vh; display:flex; gap:.9vw; align-items:flex-end } .maf:is(.awake *) .cards { right:36vw }
 .maf .card { flex:0 1 11vw; min-width:0; height:22.5vh; background:linear-gradient(160deg,#fbf3df,#e6d6b2); color:#1c1712; border-radius:.25vw; padding:.55vw .55vw .4vh; display:flex; flex-direction:column; text-align:center; position:relative; box-shadow:0 .7vw 1.5vw #0009; transition:transform .6s cubic-bezier(.3,1.5,.5,1),filter .6s; transform:rotate(var(--tilt)) }
 .maf .card .pic { flex:1; min-height:0; background:radial-gradient(circle at 50% 40%,#8c7a5c,#2e261d); display:grid; place-items:end center; overflow:hidden; position:relative; box-shadow:inset 0 0 1vw #000a } .maf .card .pic canvas { position:static; height:14.5vh; width:14.5vh; border-radius:0 }
 .maf .card b { font:700 1.5vw/1.25 ${TYPE}; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:.5vh } .maf .card small { font:700 1.05vw/1.15 ${TYPE}; min-height:1.25vw; color:#5d4630 }
