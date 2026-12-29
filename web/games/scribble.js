@@ -70,7 +70,7 @@ export function phone(root, api) {
     clk.textContent = s.phase === 'reveal' ? '' : s.timer; const k = [s.turn, s.phase, s.mine, s.got && s.phase === 'draw'].join();
     if (k !== key) {
       key = k; if (live) { lift(); live = false; } box.classList.toggle('got', s.got && s.phase === 'draw');
-      if (s.phase === 'choose') box.replaceChildren(...(s.mine ? [h('h2', '', clk, 'Your turn! Pick a word to draw'), ...s.options.map((o, i) => { const b = btn(o, () => api.send({t: 'choose', i}), 'opt'); b.append(h('small', '', ['Easy', 'Medium', 'Hard'][i])); return b; })] : [h('h2', '', clk, `${s.who} is choosing a word…`), h('p', '', 'Watch the big screen and get ready to type.')]));
+      if (s.phase === 'choose') box.replaceChildren(...(s.mine ? [h('h2', '', clk, 'Your turn! Pick a word to draw'), ...s.options.map((o, i) => { const b = btn(o, () => api.send({t: 'choose', i}), 'opt'); b.append(h('small', '', s.levels[i])); return b; })] : [h('h2', '', clk, `${s.who} is choosing a word…`), h('p', '', 'Watch the big screen and get ready to type.')]));
       else if (s.phase === 'reveal') box.replaceChildren(h('h2', '', s.word ? `It was “${s.word}”` : 'Drawing skipped'), h('div', 'gain', '+' + s.gain), h('p', '', `${s.score} points in total`));
       else if (s.mine) drawing(s);
       else if (s.got) box.replaceChildren(h('h2', '', clk, 'You got it!'), h('div', 'gain', '+' + s.gain), h('p', '', 'Shh. Don’t say it out loud.'));
