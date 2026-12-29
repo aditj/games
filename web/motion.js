@@ -79,7 +79,7 @@ export const tracker = {
     if (this.fake) { this.t = this.last = this.moved = now; this.looks++; this.people = this.fake(now).map(finish); return true; }
     const v = this.video; if (!v || v.readyState < 2) return this.stuck(now);
     if (!v.requestVideoFrameCallback && v.currentTime !== this.at) { this.at = v.currentTime; this.got = {t: now}; }
-    if (!this.got) return this.stuck(now); if (now - this.last < this.cost * .0016) return false;      // leave time to draw the game
+    if (!this.got) return this.stuck(now); if (now - this.last < this.cost * .0012) return false;      // leave time to draw the game
     const t = this.got.t; this.got = null; this.last = now; this.aspect = v.videoWidth / v.videoHeight;
     const e = eye.getContext('2d', {willReadFrequently: true}); e.drawImage(v, 0, 0, 64, 36); const px = this.px = e.getImageData(0, 0, 64, 36).data, was = this.was; let sum = 0, same = !!was; for (let i = 0; i < px.length; i += 4) { sum += px[i + 1]; if (same && px[i + 1] !== was[i + 1]) same = false; }
     this.was = px; this.light = mix(this.light, sum / 2304 / 255, .1); if (same) return this.stuck(now);      // a slow phone camera sent the same picture again
@@ -186,7 +186,7 @@ export function motionScreen(root, api, info, make) {
   function place(W, H, T, dt) {
     const u = H / 100, n = slots.length, any = slots.some(s => s.p && !s.lost(T, 1)); since += dt;
     // Few looks are needed while people get in place, and hardly any while nobody is there.
-    const fresh = tracker.tick(T, count > 0 ? 24 : any ? 15 : since > 30 ? 4 : 10), t = tracker.t;
+    const fresh = tracker.tick(T, count > 0 ? 15 : any ? 15 : since > 30 ? 4 : 10), t = tracker.t;
     if (fresh) {
       if (count > 0) follow(slots, tracker.people, t); else ghosted = seat(slots, tracker.people, t, tracker.aspect, since < 25 ? ghosts : []);
       for (const s of slots) { if (!s.p || s.lost(t)) continue; const step = clamp(t - (s.looked ?? t), 0, .3); s.looked = t; s.hint = fix(s, {aspect: tracker.aspect, feet: info.feet, light: tracker.light, slots, patient: s.good < 0 || since > 14}); s.hand = handUp(s.p) ? s.hand + step : 0;

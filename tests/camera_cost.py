@@ -16,7 +16,7 @@ HOOK = """const op = JSON.parse; JSON.parse = (...a) => { const d = op(...a); if
  const f = t => { FR++; if (last && t - last > 40) HITCH++; last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);"""
 
 
-async def run(root, game, video, n, secs=75):
+async def run(root, game, video, n, secs=50):
     with socket.socket() as k: k.bind(("127.0.0.1", 0)); port = k.getsockname()[1]
     srv = subprocess.Popen([sys.executable, str(root / "server.py"), "--port", str(port)], cwd=root, stdout=-3, stderr=-3); await asyncio.sleep(1.5)
     out, events = collections.defaultdict(lambda: [0.0] * 6), []
@@ -27,13 +27,15 @@ async def run(root, game, video, n, secs=75):
             await tv.js("document.querySelector('.ask button')?.click()")
             async def look():
                 d = await tv.js("return [S.over ? 'result' : tracker.on ? S.phase : 'starting', N, MS, FR, HITCH, S.turn, S.ps.map(p => p.s)]"); m = {x["name"]: x["value"] for x in (await b.cmd("Performance.getMetrics", tv.sid))["metrics"]}; return d, m["TaskDuration"], time.time()
-            a, t0 = await look(), time.time()
+            a, t0, shot = await look(), time.time(), None
             while time.time() - t0 < secs:
                 await asyncio.sleep(.25); c = await look(); (p, *x), (q, *y) = a[0], c[0]
                 if p == q:
                     for i, v in enumerate((c[2] - a[2], y[0] - x[0], y[1] - x[1], c[1] - a[1], y[2] - x[2], y[3] - x[3])): out[p][i] += v
                 else: events.append((round(time.time() - t0, 1), q, y[4], y[5]))
                 a = c
+                if q == "play" and not shot and "--shots" in sys.argv: shot = 1; await asyncio.sleep(3); await tv.shot(HERE.parent / ".shots" / f"video_{game}.png")
+                if q == "place" and shot is None and tv and "--shots" in sys.argv and time.time() - t0 > 4: shot = 0; await tv.shot(HERE.parent / ".shots" / f"video_{game}_place.png")
                 if q == "result": break
             errors = tv.errors
             for t in tasks: t.cancel()

@@ -48,7 +48,7 @@ async def play(port, game, n, opts=None, shots=(), limit=400, speed=1, video=Non
             if d["over"]: break
             await asyncio.sleep(.2)
         await tv.shot(ROOT / ".shots" / f"{game}_end.png")
-        await first.send_json({"t": "lobby"}); await asyncio.sleep(.3)
+        await first.send_json({"t": "lobby"}); await asyncio.sleep(.3); await first.send_json({"t": "defaults", "game": game}); await asyncio.sleep(.2)
         for t in tasks: t.cancel()
         for w in socks: await w.close()
         return log, tv.errors

@@ -17,7 +17,7 @@ export function screen(root, api) {
     const plan = []; let bag = [], at = 4; while (plan.length < total) { if (!bag.length) bag = MOVES.map((m, i) => [rand(), i]).sort((a, b) => a[0] - b[0]).map(q => MOVES[q[1]]).filter(m => m !== plan.at(-1)?.m); const b = Math.max(2, 4 - (plan.length / 7 | 0)); at += b; plan.push({m: bag.pop(), at, len: b}); }
     const run = slots.map(s => ({s, score: 0, best: 0, hold: 0, looks: 0, say: '', t: 0, now: 0, streak: 0, sparks: []})); let beat = 0, i = 0, tick = -1, end = 0, burst = 0;
     const NOTES = [110, 110, 131, 98];
-    return {hz: () => end ? 0 : 24, frame(g, W, H, T, dt, fresh) {
+    return {hz: () => end ? 0 : 15, frame(g, W, H, T, dt, fresh) {
       const u = H / 100, bps = (bpm + i * 1.6) / 60; beat += dt * bps; const b = Math.floor(beat), f = beat - b;
       if (b !== tick && !end) { tick = b; api.tone(150, 45, .16, 'sine', .5); if (b % 2) api.hiss(.1, .25, 5200); const n = NOTES[(b >> 2) % 4]; api.tone(n, n, .2, 'sawtooth', .07); api.tone(n * 2, n * 2, .12, 'square', .04, .27); if (b % 4 === 2) api.tone(n * 3, n * 3, .18, 'triangle', .08, .13); }
       const cur = plan[i], n = run.length, late = delay();
