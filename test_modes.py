@@ -376,6 +376,18 @@ def settings_and_hub():
     print("settings: every choice of every game saves, loads and survives junk")
 
 
+def style_clashes():
+    """Every game's styles load together, so two games must not style the same root class."""
+    import re
+    from pathlib import Path
+    seen = {}
+    for f in [*Path("web/games").glob("*.js"), *Path("web").glob("*.js")]:
+        for css in re.findall(r"css\([^`]*`(.*?)`", f.read_text(), re.S):
+            for c in set(re.findall(r"(?:^|[}\n,]) *\.([a-zA-Z][\w-]*)", css)):
+                assert seen.setdefault(c, f.name) == f.name, f".{c} is styled by {seen[c]} and {f.name}"
+    print("styles: no two games share a root class")
+
+
 def junk():
     for mode in MODES:
         hub, ps = setup(mode, 5)
@@ -405,5 +417,6 @@ mafia_game()
 scribble_game()
 motion_games()
 settings_and_hub()
+style_clashes()
 junk()
 print("all good")

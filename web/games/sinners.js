@@ -27,15 +27,15 @@ css('sinners', `
 .sin .big { font-size:6.6vw; line-height:1; font-weight:700; color:#fff4d1; text-shadow:0 0 .4vw #fff,0 0 1.4vw var(--r),0 0 4vw var(--r); animation:sinpop .4s }
 .sin .main.end { top:10vh; gap:2.3vh } .sin .own { font-size:2.5vw; color:#ffd34d; text-shadow:0 0 1vw #ff9d2e; min-height:3.4vw }
 .sin .hid { visibility:hidden } .sin.calm * { animation:none !important }
-.sp { min-height:100%; height:100%; overflow:auto; background:radial-gradient(120% 50% at 50% 0,#7a1450,transparent),#170813; color:#fff; padding:16px 18px 20px; display:flex; flex-direction:column; gap:14px; font-family:Futura,"Avenir Next","Trebuchet MS",system-ui,sans-serif }
-.sp .hd { display:flex; justify-content:space-between; font-size:17px; color:#ffc3dd } .sp .hd b { color:#37e6ff; font-size:24px; line-height:1 }
-.sp h2 { font-size:29px; line-height:1.16; text-wrap:balance; text-shadow:0 0 14px #ff2e88 } .sp p { font-size:17px; line-height:1.4; font-weight:600 }
-.sp .gap { flex:1 } .sp button { font-family:inherit; width:100% } .sp .yn { display:grid; grid-template-columns:1fr 1fr; gap:12px }
-.sp .yn button { height:140px; font-size:36px; background:#2b1022; color:#fff } .sp .yn button:first-child { border:4px solid #ff2e88; box-shadow:0 0 18px #ff2e8899 } .sp .yn button:last-child { border:4px solid #37e6ff; box-shadow:0 0 18px #37e6ff88 }
-.sp .quiet { background:#3a1a30; color:#ffe9f3; font-size:18px; padding:15px }
-.sp .bt { display:grid; grid-template-columns:1fr 1fr; gap:10px } .sp .bt button { padding:17px 4px; font-size:23px; background:#2b1022; color:#fff; border:3px solid #37e6ff } .sp .bt button.on { background:#37e6ff; color:#12060f }
-.sp .all { background:#2b1022; color:#ffd34d; border:3px solid #ffd34d; font-size:19px; padding:13px } .sp .all.on { background:#ffd34d; color:#2b1022 } .sp .all small { display:block; font-size:15px; font-weight:600 }
-.sp .huge { font-size:66px; line-height:1; color:#ffd34d; text-shadow:0 0 22px #ff9d2e }
+.sinp { min-height:100%; height:100%; overflow:auto; background:radial-gradient(120% 50% at 50% 0,#7a1450,transparent),#170813; color:#fff; padding:16px 18px 20px; display:flex; flex-direction:column; gap:14px; font-family:Futura,"Avenir Next","Trebuchet MS",system-ui,sans-serif }
+.sinp .hd { display:flex; justify-content:space-between; font-size:17px; color:#ffc3dd } .sinp .hd b { color:#37e6ff; font-size:24px; line-height:1 }
+.sinp h2 { font-size:29px; line-height:1.16; text-wrap:balance; text-shadow:0 0 14px #ff2e88 } .sinp p { font-size:17px; line-height:1.4; font-weight:600 }
+.sinp .gap { flex:1 } .sinp button { font-family:inherit; width:100% } .sinp .yn { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.sinp .yn button { height:140px; font-size:36px; background:#2b1022; color:#fff } .sinp .yn button:first-child { border:4px solid #ff2e88; box-shadow:0 0 18px #ff2e8899 } .sinp .yn button:last-child { border:4px solid #37e6ff; box-shadow:0 0 18px #37e6ff88 }
+.sinp .quiet { background:#3a1a30; color:#ffe9f3; font-size:18px; padding:15px }
+.sinp .bt { display:grid; grid-template-columns:1fr 1fr; gap:10px } .sinp .bt button { padding:17px 4px; font-size:23px; background:#2b1022; color:#fff; border:3px solid #37e6ff } .sinp .bt button.on { background:#37e6ff; color:#12060f }
+.sinp .all { background:#2b1022; color:#ffd34d; border:3px solid #ffd34d; font-size:19px; padding:13px } .sinp .all.on { background:#ffd34d; color:#2b1022 } .sinp .all small { display:block; font-size:15px; font-weight:600 }
+.sinp .huge { font-size:66px; line-height:1; color:#ffd34d; text-shadow:0 0 22px #ff9d2e }
 `);
 const NS = 'http://www.w3.org/2000/svg';
 const heart = () => {                                     // a heart with horns and a tail
@@ -78,7 +78,7 @@ export function screen(root, api) {
   }, stop() { clear(); }};
 }
 export function phone(root, api) {
-  const box = h('div', 'sp'), clk = h('b'); root.append(box); let all = false, was = '';
+  const box = h('div', 'sinp'), clk = h('b'); root.append(box); let all = false, was = '';
   const btn = (text, f, c = '') => { const b = h('button', c, text); b.type = 'button'; b.onclick = f; return b; };
   return {update(s) {
     clk.textContent = s.phase === 'reveal' ? '' : s.timer;

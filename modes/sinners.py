@@ -184,6 +184,8 @@ class Sinners(Mode):
     how = ("Answer each \"have you ever\" in secret, then bet on how many people said yes. "
            "The Devil flips a coin and answers too, so nobody can prove it was you.")
     order = 80
+    best = (4, 8)
+    steps = ["Answer in secret, yes or no", "Bet how many said yes", "Own up, or blame the Devil"]
     adult = True
     bots_ok = False
     min_players = 3
