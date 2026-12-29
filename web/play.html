@@ -36,19 +36,30 @@
   #msg { position:absolute; left:0; right:0; top:22%; padding:0 20px; text-align:center; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:12px }
   #msg p { background:var(--deep); border:2px solid #fff; padding:14px 20px; border-radius:16px; font-size:22px; max-width:340px; text-wrap:balance }
   #msg button { pointer-events:auto; min-width:200px; background:#fff; border:4px solid var(--deep) }
-  #lobby { height:100%; overflow:auto; background:#12617f; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px }
-  #lobby h2 { font-size:28px; line-height:1.1; overflow-wrap:anywhere } #lobby h2 i { display:inline-block; width:22px; height:22px; border-radius:50%; background:var(--me); border:3px solid #fff; margin-right:8px } #lobby p { font-size:16px; line-height:1.35 }
-  #games { display:flex; flex-direction:column; gap:8px } #games button { background:var(--deep); color:#fff; display:flex; align-items:center; gap:12px; text-align:left; font-size:19px; padding:10px 14px; border:3px solid transparent } #games button.on { background:#e9f7fb; color:var(--deep); border-color:var(--sun) } #games span { font-size:28px } #games small { display:block; font-size:14px; font-weight:600 }
-  #go2 { position:sticky; bottom:0; margin-top:auto } #go2:disabled { background:#2b718c; color:#cfe8f0 }
+  .page { height:100%; display:flex; flex-direction:column; background:#12617f }
+  .body { flex:1; min-height:0; overflow:auto; padding:calc(14px + env(safe-area-inset-top)) 16px 16px; display:flex; flex-direction:column; gap:14px }
+  .thumb { flex:none; display:flex; flex-direction:column; gap:10px; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); background:var(--deep) } .thumb button { width:100% } .thumb button:disabled { background:#1d5570; color:#cfe8f0 }
+  .alt { background:#1d6381; color:#fff } .thumb .alt { font-size:19px; padding:13px }
+  #hi { display:flex; align-items:center; gap:12px } #hi .pg { width:44px } #hi b { flex:1; min-width:0; font-size:24px; line-height:1.1; font-weight:900; overflow-wrap:anywhere } #hi small { display:block; font-size:16px; font-weight:600 } #hi button { flex:none; font-size:16px; padding:11px 13px; background:#0b3a5399; color:#fff }
+  #pick { border-radius:20px; background:var(--deep); overflow:hidden; flex:none } #pick .art { height:104px; font-size:66px } #pick .txt { padding:13px 16px 15px } #pick h2 { font-size:28px; line-height:1; font-weight:900 } #pick p { font-size:17px; line-height:1.3; font-weight:600; margin-top:7px } #pick .tune { font-size:17px; padding:11px 15px; margin-top:12px; background:#1d6381; color:#fff }
+  #tabs { flex:none; display:flex; gap:8px; overflow-x:auto; margin:0 -16px; padding:0 16px; scrollbar-width:none } #tabs button { flex:none; font-size:17px; padding:11px 15px; border-radius:24px; background:#0b3a5399; color:#fff } #tabs button.on { background:#e9f7fb; color:var(--deep) }
+  #games { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:10px } #games button { position:relative; padding:0; overflow:hidden; min-width:0; border-radius:16px; background:var(--deep); color:#fff; border:4px solid transparent } #games button.on { border-color:var(--sun) } #games .art { height:74px; font-size:44px } #games b { display:block; font-size:18px; line-height:1.1; padding:9px 4px 10px } #games em { position:absolute; z-index:2; top:6px; right:6px; font-style:normal; font-size:15px; background:#062536e6; border-radius:10px; padding:2px 8px } #games .few .art { filter:saturate(.35) brightness(.75) } #games .any { background:var(--sun); color:var(--deep); font-size:19px; min-height:66px }
+  #court { flex:none; font-size:18px; background:#0b3a5399; color:#fff } #court:disabled { opacity:.7 }
   #mode { height:100%; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
-  #res { height:100%; background:var(--deep); padding:24px; display:flex; flex-direction:column; justify-content:center; gap:14px; text-align:center; overflow:auto } #res h2 { font-size:36px; line-height:1.05; color:var(--sun); text-wrap:balance } #res ol { list-style:none; padding:0 } #res li { display:flex; gap:10px; font-size:20px; padding:7px 4px } #res li b { flex:1; text-align:left } #res .alt { background:#2b718c; color:#fff }
+  .mid { flex:1; min-height:0; overflow:auto; padding:calc(20px + env(safe-area-inset-top)) 22px 20px; display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center } .mid::before, .mid::after { content:''; margin:auto }
+  .mid h2 { font-size:34px; line-height:1.05; font-weight:900; color:var(--sun); text-wrap:balance; overflow-wrap:anywhere; max-width:100% } .mid p { font-size:19px; line-height:1.35; text-wrap:balance } .mid .big { font-size:84px; line-height:1 } .mid > .pg { width:118px } .mid .steps { font-size:21px; width:100%; max-width:340px } .mid > .art { width:120px; height:120px; border-radius:26px; font-size:70px; flex:none }
+  .table { list-style:none; padding:0; width:100%; max-width:400px } .table li { display:flex; align-items:center; gap:10px; font-size:19px; padding:8px 12px; border-radius:12px } .table li.me { background:#0b3a53 } .table .pg { width:26px } .table b { flex:1; min-width:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .table em { font-style:normal; width:2.4em; text-align:left; color:var(--sun) }
+  #votes { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px } #votes button { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; padding:12px 6px; font-size:19px; background:var(--deep); color:#fff; border:4px solid transparent } #votes button.on { border-color:var(--sun); background:#1d6381 } #votes .pg { width:44px } #votes b { max-width:100%; overflow-wrap:anywhere; line-height:1.1 }
+  #kicked { background:var(--deep); border-radius:18px; padding:16px; font-size:18px; line-height:1.3; display:flex; gap:14px; align-items:center } #kicked span { font-size:46px } #kicked b { display:block; font-size:24px; color:var(--sun); margin-bottom:4px }
+  #lost { position:fixed; inset:0; z-index:5 } #toast { position:fixed; z-index:4; left:16px; right:16px; top:calc(12px + env(safe-area-inset-top)); background:#e9f7fb; color:var(--deep); border-radius:14px; padding:13px 16px; font-size:18px; text-align:center; pointer-events:none }
   #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none }
 </style>
 </head>
 <body>
 <form id="join">
   <h1>Game Night</h1>
-  <label for="name">Your name</label>
+  <div id="kicked" hidden></div>
+  <label for="name" id="ask">Your name</label>
   <input id="name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
   <button>Join</button>
   <p id="note" role="status"></p>
@@ -57,14 +68,21 @@
   <header><b id="who"></b><span id="score"></span></header>
   <div id="stick"><p class="hint">Drag to slide</p><div class="base"></div><div class="knob"></div></div>
   <button id="dash" type="button"><div id="fill"></div><span>DASH</span></button>
-  <div id="msg"><p id="say" role="status"></p><button id="go" type="button" hidden></button><button id="all" type="button" hidden>All games</button></div>
+  <div id="msg"><p id="say" role="status"></p></div>
 </div>
-<div id="lobby" hidden><h2 id="hi"></h2><p id="how"></p><div id="games"></div><button id="go2" type="button"></button></div>
+<div id="lobby" class="page" hidden>
+  <div class="body"><div id="hi"></div><div id="pick"><div id="pic"></div><div class="txt"><h2 id="gname"></h2><p id="how"></p></div></div>
+    <nav id="tabs" aria-label="Kinds of game"></nav><div id="games"></div><button id="court" type="button">🧑‍⚖️ Kick the worst name</button></div>
+  <div class="thumb"><button id="go2" type="button"></button></div>
+</div>
 <div id="mode" hidden></div>
-<div id="res" hidden></div>
+<div id="res" class="page" hidden></div>
+<div id="lost" class="page" hidden></div>
+<div id="toast" role="status" hidden></div>
 <div id="flash"></div>
 <script type="module">
 import {h, changed} from '/lib.js';
+import {GROUPS, art, enough, groupName, inGroup, lacks, ordinal, penguin, places, steps} from '/party.js';
 const GAMES = {};                             // games load themselves from the lobby's list
 const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
 let catalog = [], view = null, viewKey = null;
@@ -77,11 +95,12 @@ let token = get('ice-token');
 if (!token) { token = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); put('ice-token', token); }
 $('name').value = get('ice-name') || '';
 
-let ws = null, playing = false, retry = 0, me = null, name = '';
-$('join').onsubmit = e => {
-  e.preventDefault(); name = $('name').value.trim() || 'Penguin'; put('ice-name', name);
-  $('name').blur(); $('note').textContent = 'Joining…'; playing = true; connect(); stayAwake();
-};
+let ws = null, playing = false, retry = 0, me = null, name = '', lostAt = 0, lostTimer = 0;
+$('join').onsubmit = e => { e.preventDefault(); enter($('name').value.trim()); };
+function enter(as) {
+  if (!as) { $('note').textContent = 'Type a name first.'; $('name').focus(); return; }
+  name = as; $('name').value = as; put('ice-name', name); $('name').blur(); $('note').textContent = 'Joining…'; playing = true; connect(); stayAwake();
+}
 function connect() {
   clearTimeout(retry);
   if (ws) { ws.onclose = null; ws.close(); }
@@ -89,23 +108,47 @@ function connect() {
   s.onopen = () => { last = ''; s.send(JSON.stringify({t: 'join', token, name})); };
   s.onmessage = m => {
     const d = JSON.parse(m.data);
-    if (d.t === 'me') show(d);
-    else if (d.t === 'games') { catalog = d.games; fetchGames(catalog).then(() => me && show(me)); }
-    else if (d.t === 'kicked') { store.removeItem('ice-name'); $('name').value = ''; leave(d.why); }
+    if (d.t === 'me') { found(); show(d); }
+    else if (d.t === 'games') { catalog = d.games; fetchGames(catalog).then(() => me && playing && show(me)); }
+    else if (d.t === 'kicked') { const was = name; forget(); leave(); kicked(was, d.why); }
+    else if (d.t === 'badname') { const was = name; forget(); leave(); kicked(was, d.why, 'Not that one'); }
     else if (d.t === 'buzz') buzz(d.k);
-    else if (d.t === 'full') leave('The game is full (8 players). Try again once someone leaves.');
+    else if (d.t === 'full') { found(); s.onclose = null; full(); }
   };
   s.onclose = e => {
-    if (e.code === 4001) return leave('You opened the game in another tab.');
-    if (!playing) return;
-    say('Reconnecting…'); $('note').textContent = "Can't reach the game. Check you're on the same Wi-Fi.";
-    retry = setTimeout(connect, 1000);
+    if (e.code === 4001) { leave(); $('note').textContent = "You're playing in another tab. Tap Join to play here instead."; return; }
+    if (playing) { missing(); retry = setTimeout(connect, 1000); }
   };
 }
-function leave(why) {
-  playing = false; clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); ws = null; }
-  view?.stop(); view = null; viewKey = null; only('join'); $('note').textContent = why;
+function forget() { try { store.removeItem('ice-name'); store.removeItem('ice-in'); } catch {} $('name').value = ''; }
+function leave() {
+  playing = false; me = null; clearTimeout(retry); found(); if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  view?.stop(); view = null; viewKey = null; tune?.update(null); only('join'); document.documentElement.style.removeProperty('--me'); $('kicked').hidden = true; $('ask').textContent = 'Your name'; $('note').textContent = '';
 }
+function kicked(was, why, title = `${was} is out!`) {
+  $('kicked').replaceChildren(h('span', '', '🧑‍⚖️'), h('div', '', h('b', '', title), why || '')); $('kicked').hidden = false; $('ask').textContent = 'Pick a better name'; buzz('out');
+}
+/** One message in the middle, one or two buttons at the thumb. */
+const page = (kids, ...buttons) => [h('div', 'mid', ...kids), ...(buttons.length ? [h('div', 'thumb', ...buttons)] : [])];
+const button = (cls, text, click) => { const b = h('button', cls, text); b.type = 'button'; b.onclick = click; return b; };
+function full() {
+  retry = setTimeout(connect, 4000); only('res'); $('res')._sig = '';
+  $('res').replaceChildren(...page([h('div', 'big', '🐧'), h('h2', '', 'The game is full'), h('p', '', "Eight people are playing. Keep this open and you'll go in when someone leaves.")], button('', 'Try now', connect), button('alt', 'Back', leave)));
+}
+// A blip is nothing to worry about: only say so if it lasts.
+function missing() {
+  lostAt ||= Date.now(); if (lostTimer) return; release();
+  const tell = () => {
+    const long = Date.now() - lostAt > 15000; lostTimer = setTimeout(tell, 1000); if (Date.now() - lostAt < 1200) return;
+    $('lost').hidden = false; if (!changed($('lost'), long)) return;
+    $('lost').replaceChildren(...page([h('div', 'big', '📡'), h('h2', '', long ? "Can't find the game" : 'Reconnecting…'),
+      h('p', '', long ? 'It may be over. If not, check you have the same Wi‑Fi as the big screen, or scan the code on it again.' : 'Hang on. Your place is saved.')], button('', 'Try now', connect), button('alt', 'Leave', leave)));
+  };
+  tell();
+}
+function found() { clearTimeout(lostTimer); lostTimer = lostAt = 0; $('lost').hidden = true; $('lost')._sig = ''; }
+let toastTimer = 0;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 3500); }
 let awake = null;                              // keep the phone's screen on while playing
 async function stayAwake() { try { if (playing && !document.hidden && (!awake || awake.released)) awake = await navigator.wakeLock?.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => {
@@ -116,50 +159,80 @@ const send = o => ws?.readyState === 1 && ws.send(JSON.stringify(o));
 
 function say(t) { $('say').hidden = !t; if ($('say').textContent !== t) $('say').textContent = t; }
 function show(d) {
-  me = d; $('note').textContent = '';
+  const was = me; me = d; $('note').textContent = ''; put('ice-in', Date.now());
   document.documentElement.style.setProperty('--me', d.color);
   const key = d.mode && d.in && !d.over ? d.mode : null;
   if (key && !GAMES[key]) return;
   if (key !== viewKey) {
-    view?.stop(); view = null; viewKey = key; release(); $('mode').replaceChildren();
+    view?.stop(); view = null; viewKey = key; tune?.update(null); release(); $('mode').replaceChildren();
     if (key) { document.activeElement?.blur(); view = GAMES[key].phone($('mode'), {send, stick: joystick}); }
   }
   if (view) { only('mode'); view.update(d); return; }
   if (d.mode) { only('res'); results(d); return; }
-  if (d.phase === 'lobby') { only('lobby'); lobby(d); return; }
+  if (d.phase === 'lobby') {
+    if (was && (was.mode ? !was.over : was.phase && !['lobby', 'gameover'].includes(was.phase))) toast('That game was stopped. Pick another!');
+    if (d.trial) { only('res'); trial(d.trial, d); } else if (d.intro) { only('res'); intro(d); } else { only('lobby'); lobby(d); }
+    if (d.trial || d.intro) tune?.update(null);
+    return;
+  }
+  if (d.phase === 'gameover') { only('res'); results({...d, over: true, result: {title: d.champ ? 'You won the match!' : `${d.champion || 'Someone'} won the match`, sub: '', rows: [], next: d.next}, champ: d.champ}); return; }
   only('pad');
-  $('who').textContent = d.name; $('score').textContent = d.phase === 'lobby' ? '' : `${d.wins}/${d.target} wins`;
+  $('who').textContent = d.name; $('score').textContent = `${d.wins}/${d.target} wins`;
   const ready = d.alive ? Math.max(0, 1 - d.cd / d.cdMax) : 1;
   $('fill').style.transform = `scaleY(${ready})`; $('dash').classList.toggle('wait', ready < 1);
-  const canStart = d.phase === 'lobby' || d.phase === 'gameover';
-  $('go').hidden = !canStart || d.count < 2; $('go').textContent = d.phase === 'gameover' ? 'Play again' : `Start with ${d.count}`;
-  $('all').hidden = d.phase !== 'gameover';
-  say(d.phase === 'lobby' ? (d.count < 2 ? "You're in! Waiting for more players." : "You're in! Start when everyone's here.")
-    : d.phase === 'gameover' ? (d.champ ? 'You won the match!' : `${d.champion || 'Someone'} won the match.`)
-    : !d.in ? "You're in from the next round."
+  say(!d.in ? "You're in from the next round."
     : d.phase === 'countdown' ? 'Get ready…'
     : d.phase === 'roundend' ? (d.won ? 'You survived!' : d.winner ? `${d.winner} survived.` : 'Nobody survived.')
     : d.alive ? '' : `Splash! ${d.left} still on the ice.`);
 }
 function only(id) { for (const x of ['join', 'pad', 'lobby', 'mode', 'res']) $(x).hidden = x !== id; }
+let tune = null, tab = 'top', wasSel = null;
+import('/settings.js').then(m => { tune = m.settingsSheet?.(send) || null; if (tune) { $('how').after(tune.button); $('lobby')._sig = ''; } }).catch(() => {});      // no settings: no button
 function lobby(d) {
-  if (!changed($('lobby'), [d.name, d.color, d.sel, d.need, d.count, catalog.length])) return;
-  $('hi').replaceChildren(h('i'), `${d.name}, you're in!`); $('how').textContent = catalog.find(c => c.id === d.sel)?.how || '';
-  $('games').replaceChildren(...catalog.map(c => { const b = h('button', c.id === d.sel ? 'on' : '', h('span', '', c.icon), h('div', '', c.name, h('small', '', `${c.tag}. ${c.min}+ player${c.min > 1 ? 's' : ''}`))); b.type = 'button'; b.setAttribute('aria-pressed', c.id === d.sel); b.onclick = () => send({t: 'pick', id: c.id}); return b; }));
+  const game = catalog.find(c => c.id === d.sel);
+  if (!game || !changed($('lobby'), [d.name, d.color, d.sel, d.need, d.count, d.people, d.total, d.good, d.court, tab, catalog])) return;
+  if (wasSel !== d.sel) { const first = !wasSel; wasSel = d.sel; if (!first && !inGroup(tab, catalog, d).includes(game)) tab = game.group; document.querySelector('#lobby .body').scrollTop = 0; }
+  if (!inGroup(tab, catalog, d).length) tab = 'top';
+  $('hi').replaceChildren(penguin(d.color), h('b', '', d.name, h('small', '', d.people > 1 ? `You're in, with ${d.people - 1} other${d.people > 2 ? 's' : ''}` : "You're in. Who's next?")), button('', 'Rename', () => { const n = d.name; leave(); $('name').value = n; $('name').focus(); $('name').select(); }));
+  if (changed($('pic'), game.id)) $('pic').replaceChildren(art(game));
+  $('gname').textContent = game.name; $('how').textContent = game.how; tune?.update(game);
+  const at = $('tabs').scrollLeft;
+  $('tabs').replaceChildren(...GROUPS.filter(g => inGroup(g[0], catalog, d).length).map(g => { const b = button(tab === g[0] ? 'on' : '', `${g[1]} ${groupName(g, d.people)}`, () => { tab = g[0]; lobby(me); }); b.setAttribute('aria-pressed', tab === g[0]); return b; }));
+  $('tabs').scrollLeft = at;
+  $('games').replaceChildren(...inGroup(tab, catalog, d).map(c => {
+    const few = !enough(c, d), b = button((c.id === d.sel ? 'on ' : '') + (few ? 'few' : ''), '', () => send({t: 'pick', id: c.id}));
+    b.replaceChildren(art(c), h('b', '', c.name), ...(few ? [h('em', '', lacks(c))] : [])); b.setAttribute('aria-pressed', c.id === d.sel); return b;
+  }), button('any', '🎲 Pick for us', () => send({t: 'pick', id: 'any'})));
+  $('court').hidden = d.people < 3; $('court').disabled = !!d.court; $('court').textContent = d.court || '🧑‍⚖️ Kick the worst name';
   $('go2').disabled = !!d.need; $('go2').textContent = d.need || `Start with ${d.count}`;
 }
 $('go2').onclick = () => send({t: 'start'});
+$('court').onclick = () => send({t: 'trial'});
+function intro(d) {
+  const game = catalog.find(c => c.id === d.sel); if (!game || !changed($('res'), ['intro', game.id])) return;
+  $('res').replaceChildren(...page([art(game), h('h2', '', game.name), steps(game)], button('', 'Start now', () => send({t: 'start'})), button('alt', 'Back', () => send({t: 'lobby'}))));
+}
+function trial(t, d) {
+  if (!changed($('res'), ['trial', t.phase, t.people, t.pick, t.out])) return;
+  if (t.phase === 'verdict') { $('res').replaceChildren(...page(t.out ? [penguin(t.out.c, 'sad'), h('h2', '', `${t.out.n} is out!`), h('p', '', t.out.line), h('p', '', 'Your name is safe. For now.')] : [h('div', 'big', '🧑‍⚖️'), h('h2', '', 'Case dismissed')])); return; }
+  if (t.phase === 'drum' || !t.mine) { $('res').replaceChildren(...page([h('div', 'big', '🥁'), h('h2', '', t.mine ? 'The judge is thinking…' : 'A name is on trial'), h('p', '', 'Watch the big screen.')])); return; }
+  const list = h('div', '', ...t.people.map(p => { const b = button(p.id === t.pick ? 'on' : '', '', () => send({t: 'worst', id: p.id})); b.replaceChildren(penguin(p.c), h('b', '', p.n)); b.setAttribute('aria-pressed', p.id === t.pick); return b; }));
+  list.id = 'votes'; $('res').replaceChildren(...page([h('h2', '', 'Tap the worst name'), list, h('p', '', t.pick ? 'Got it. You can still change your mind.' : 'You have ten seconds.')]));
+}
 function results(d) {
-  if (!changed($('res'), [d.over, d.need, d.result])) return;
-  if (!d.over) { $('res').replaceChildren(h('h2', '', 'Game in progress'), h('p', '', "You're in from the next one. Watch the big screen!")); return; }
-  const again = h('button', '', d.need || 'Play again'), all = h('button', 'alt', 'All games'); again.disabled = !!d.need; again.onclick = () => send({t: 'start'}); all.onclick = () => send({t: 'lobby'});
-  $('res').replaceChildren(h('h2', '', d.result.title), h('p', '', d.result.sub), h('ol', '', ...d.result.rows.map(r => h('li', '', h('b', '', r.n), r.v))), again, all);
+  if (!changed($('res'), [d.over, d.need, d.result, d.champ, catalog.length])) return;
+  if (!d.over) { $('res').replaceChildren(...page([penguin(d.color), h('h2', '', "You're in the next game"), h('p', '', 'This one has already started. Watch the big screen!')])); return; }
+  const {title, sub, rows, next} = d.result, at = places(rows), mine = rows.findIndex(r => r.c === d.color && r.n === d.name), team = rows.length > 1 && at.every(p => p === 1);
+  const won = d.champ || (mine >= 0 && at[mine] === 1), card = catalog.find(c => c.id === next);
+  const again = button('', d.need || 'Play again', () => send({t: 'start'})); again.disabled = !!d.need;
+  $('res').replaceChildren(...page([penguin(d.color, won ? 'win' : ''), ...(mine >= 0 && !team ? [h('h2', '', won ? 'You came 1st!' : `You came ${ordinal(at[mine])}`), h('p', '', title)] : [h('h2', '', title)]), ...(sub ? [h('p', '', sub)] : []),
+    ...(rows.length ? [h('ol', 'table', ...rows.map((r, i) => h('li', i === mine ? 'me' : '', h('em', '', team ? '' : ordinal(at[i])), penguin(r.c), h('b', '', r.n), r.v)))] : [])],
+    again, ...(card ? [button('alt', `Next: ${card.icon} ${card.name}`, () => send({t: 'pick', id: card.id, go: true}))] : []), button('alt', 'All games', () => send({t: 'lobby'}))));
 }
 function buzz(k) {
   navigator.vibrate?.(k === 'out' ? [120, 60, 240] : 45);
   $('flash').animate([{opacity: k === 'out' ? .9 : .4}, {opacity: 0}], {duration: k === 'out' ? 500 : 160});
 }
-$('go').onclick = () => send({t: 'start'}); $('all').onclick = () => send({t: 'lobby'});
 
 // ---- joystick: starts wherever your thumb lands ----
 const REACH = 58; let x = 0, y = 0, last = ''; const sticks = new Set();
@@ -204,6 +277,8 @@ const axis = () => {
 };
 addEventListener('keydown', e => { if (typing()) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) send({t: 'd'}); } else { keys.add(e.code); axis(); } });
 addEventListener('keyup', e => { if (typing()) return; keys.delete(e.code); axis(); });
+// Refreshed the page, or came back to it tonight? Straight in, no typing.
+if (get('ice-name') && Date.now() - (+get('ice-in') || 0) < 4 * 3600e3) enter(get('ice-name'));
 </script>
 </body>
 </html>
