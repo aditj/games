@@ -144,6 +144,7 @@ export function fix(s, {aspect, feet, light, slots = [s], patient}) {
   if (p.hip.x < z * .75) return 'Move right'; if (p.hip.x > aspect - z * .75) return 'Move left';
   if (slots.some(o => o !== s && o.p && Math.abs(o.p.hip.x - p.hip.x) < z * 1.1)) return 'Spread out';
   if (feet && !patient && (Math.max(p.la.y, p.ra.y) > 1 || Math.min(p.la.v, p.ra.v) < .3)) return 'Step back: show your feet';
+  const legs = Math.min(p.la.v, p.ra.v) > .5 && ((p.la.y + p.ra.y) / 2 - p.hip.y) / z < 1.3; if (!patient && (legs || p.size < z * .72)) return 'Stand up straight';
   const v = (s.j.lh.vx + s.j.rh.vx) / 2 / z, w = (s.j.lh.vy + s.j.rh.vy) / 2 / z; if (Math.hypot(v, w) > .6) return 'Stand still';
   return '';
 }
@@ -170,7 +171,7 @@ export class Swing {
       const both = up(now.p, other) < .72 && now.p[other].ok;
       if (y < -.35) a.done = true;                // over the top: decide on what we have
       if (both) { a.done = true; continue; }
-      if (path.some(q => q.p[e].v > .3 && Math.abs(q.p[e].x - q.p[side + 's'].x) / z > (this.easy ? 1 : .48))) { a.done = true; continue; }      // out to the side: a wave
+      if (!this.easy && Math.abs(now.p[w].x - now.p[side + 's'].x) / z > .72 || path.some(q => q.p[e].v > .3 && Math.abs(q.p[e].x - q.p[side + 's'].x) / z > (this.easy ? 1 : .48))) { a.done = true; continue; }      // out to the side: a wave
       if (bend > (this.easy ? .85 : .52)) { if (y < 0) a.done = true; continue; }
       if (fast < (this.easy ? Math.min(this.need, 1.5) : this.need)) { if (y < 0) { a.done = true; return {hint: 'Swing a bit faster'}; } continue; }
       const last = path.at(-1), first = path[0], dy = (first.p[w].y - last.p[w].y) / z, dx = (last.p[w].x - first.p[w].x - (last.p.sh.x - first.p.sh.x)) / z; if (dy < .3) continue;
