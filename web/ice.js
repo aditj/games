@@ -134,7 +134,8 @@ export function iceScene(cv, {tone, hiss, calm}) {
         if (sp > 190 && !calm && Math.random() < .3) bits.emit({x: x - p.vx * .05, y: y * k, n: 1, color: '#ffffff', shape: 'smoke', speed: 40, life: .45, size: 13});
         pal(g, x, y * k + p.r * .3, p.r * 1.12, p.c, {yaw: p.f, t: T, seed: p.id, walk: sp > 40 ? walk.get(p.id) : 0, lean: clamp(p.vx / 2600, -.24, .24), mood: S.phase === 'roundend' ? 'happy' : p.d ? 'angry' : risk ? 'scared' : 'ok', wave: S.phase === 'roundend' ? 1 : 0, hat: 'scarf'});
       }
-      for (const {p, x, y} of live) label(p.n, x, y * k - p.r * 2.5, 31);
+      const put = [];                                   // names step up out of each other's way
+      for (const {p, x, y} of [...live].reverse()) { const w = p.n.length * 10 + 8; let ly = y * k - p.r * 2.5; for (const q of put) if (Math.abs(q.x - x) < q.w + w && Math.abs(q.y - ly) < 34) ly = q.y - 34; put.push({x, y: ly, w}); label(p.n, x, ly, 31); }
     }
     g.save(); bits.draw(g, dt); g.restore();
     if (S.phase === 'countdown') { const n = Math.max(1, Math.ceil(S.timer)); if (n !== numb) { numb = n; if (S.timer > .1) tone(440, 430, .15, 'triangle', .2); } const q = 1 - (S.timer % 1 || 1); g.save(); g.translate(0, -30); const e = 1 + .7 * (1 - ease.back(q * 3)); g.scale(e, e); label(n, 0, 0, 260, '#ffd34d'); g.restore(); }
@@ -142,7 +143,7 @@ export function iceScene(cv, {tone, hiss, calm}) {
       const w = who(S.champion), hop = calm ? 0 : Math.abs(Math.sin(T * 4)) * 30; g.save(); g.globalAlpha = .9; g.translate(0, -70); g.rotate(T * .12); for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); const v = g.createLinearGradient(0, 0, 0, -430); v.addColorStop(0, 'rgba(255,211,77,.5)'); v.addColorStop(1, 'rgba(255,211,77,0)'); g.fillStyle = v; g.beginPath(); g.moveTo(-14, 0); g.lineTo(-62, -430); g.lineTo(62, -430); g.lineTo(14, 0); g.fill(); } g.restore();
       if (w) pal(g, 0, 130 - hop, 122, w.c, {t: T, mood: 'happy', wave: 1, hat: 'crown', squash: hop < 4 ? .05 : 0}); label(w ? `${w.n} wins the match!` : 'Match over', 0, -400, 88, '#ffd34d');
     } else if ((big.t += dt) < 2.6 && !lob) { const q = big.t / .28, e = big.t > 2.3 ? (2.6 - big.t) / .3 : 1, go = big.text === 'GO!'; if (!go || big.t < .8) { g.save(); g.globalAlpha = clamp(go ? (.8 - big.t) * 4 : e); g.translate(0, go ? -20 : -330); const v = 1 + .9 * (1 - ease.back(q)); g.scale(v, v); label(big.text, 0, 0, go ? 240 : 92, big.color); if (big.sub) label(big.sub, 0, 74, 38); g.restore(); } }
-    if (S.phase === 'playing') { feed = feed.filter(f => (f.life -= dt) > 0); feed.forEach((f, i) => { f.t += dt; const q = ease.back(f.t * 5); g.save(); g.globalAlpha = Math.min(1, f.life * 2); g.translate(0, -432 + i * 50); g.scale(q, q); label(f.text, 0, 0, 37, mix(f.c, '#ffffff', .72)); g.restore(); }); }
+    if (S.phase === 'playing') { feed = feed.filter(f => (f.life -= dt) > 0); feed.forEach((f, i) => { f.t += dt; const q = ease.back(f.t * 5); g.save(); g.globalAlpha = Math.min(1, f.life * 2); g.translate(0, -432 + i * 50); g.scale(q, q); label(f.text, 0, 0, 37, '#ffffff'); g.restore(); }); }
     g.restore(); snow.draw(g, dt);
   }
   function lobby(T, k) {                               // everyone waits on the ice, upright and waving

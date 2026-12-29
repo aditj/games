@@ -2,6 +2,7 @@
 
     uv run devtools/tour.py PORT OUT [game ...]       # the server on PORT only serves the files
     PLAYERS=8 uv run devtools/tour.py ...              # 2 to 8 players instead of 5
+    MOST=1 uv run devtools/tour.py ...                 # every setting at its last choice
     uv run devtools/tour.py PORT OUT --perf [game ...]  # frame times at 1920x1080 instead of screenshots
 
 Runs the real rules in this process and feeds their real messages to the real pages, so each shot is
@@ -12,7 +13,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent)]
 from shot import Browser, Page
 from game import Game
-from modes import Hub
+from modes import CARDS, Hub
 
 FAKE = """
 window.WebSocket = class { constructor(u) { this.u = u; this.readyState = 1; window.__ws = this; setTimeout(() => this.onopen?.({}), 30); } send(m) { (window.__sent ??= []).push(m); } close() {} };
@@ -38,6 +39,7 @@ class Tour:
     def __init__(self, tv, phones, out):
         self.tv, self.phones, self.out = tv, phones, out
         self.room = Game(seed=5); self.hub = Hub(self.room)
+        if os.environ.get("MOST"): self.hub.chosen = {c["id"]: {x["key"]: x["choices"][-1] for x in c["settings"]} for c in CARDS.values()}
         self.ps = [self.room.add_player(n) for n in NAMES]
         self.ink = {}
 

@@ -54,7 +54,7 @@ export function screen(root, api) {
     order.filter(i => pos(i)[1] < cy + u * 6).forEach(one);
     const lean = turn ? 1 : 0; bx = follow(bx, lean * Math.sign(tx - cx) * Math.min(1, Math.abs(tx - cx) / (u * 30)) * u * 9, 7, dt); by = follow(by, lean * Math.sign(ty - cy) * u * 2.5, 7, dt);
     if (S.phase !== 'boom') {
-      const px = cx + bx, py = cy + by - u * 1, hop = pass < .35 ? Math.sin(pass / .35 * Math.PI) * u * 5 : 0, s = (1 + Math.sin(T * (4 + heat * 24)) * (.012 + heat * .045)) * (1 + .18 * (1 - ease.elastic(pop * 1.3))), j = calm ? 0 : heat * heat * u * .9, R = u * 14.5;
+      const px = cx + bx, py = cy + by + u * 1.6, hop = pass < .35 ? Math.sin(pass / .35 * Math.PI) * u * 5 : 0, s = (1 + Math.sin(T * (4 + heat * 24)) * (.012 + heat * .045)) * (1 + .18 * (1 - ease.elastic(pop * 1.3))), j = calm ? 0 : heat * heat * u * .9, R = u * 13.6;
       g.fillStyle = 'rgba(29,11,10,.34)'; g.beginPath(); g.ellipse(px + u, py + R + u * 1.2, R * (.95 - hop / u * .02), u * 3, 0, 0, 7); g.fill();
       g.save(); g.translate(px + Math.sin(T * 91) * j, py - hop + Math.cos(T * 77) * j); g.rotate(bx / u * .012); g.scale(s, s);
       g.save(); g.rotate(.42); g.fillStyle = '#4a3d45'; g.strokeStyle = INK; g.lineWidth = u * .9; g.beginPath(); g.roundRect(-u * 4.2, -R - u * 3.4, u * 8.4, u * 6, u); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(-u * 3.2, -R - u * 2.6, u * 1.6, u * 4); g.restore();
@@ -75,7 +75,7 @@ export function screen(root, api) {
     }
     bits.draw(g, dt);
     if (S.phase === 'boom') {
-      const q = ease.back(boom * 5) * lerp(.86, .62, ease.inOut((boom - .75) * 2.5)), fade = clamp(boom * 3); g.save(); g.translate(cx, cy); g.rotate(-.06); g.scale(q, q); for (const [r, c, n] of [[47, INK, 0], [44.5, '#ff5a1e', 0], [36, '#ffb52b', .1], [27, '#fff3b8', .2]]) { g.save(); g.scale(1.15, .74); g.fillStyle = c; star(g, 0, 0, r * u, 14, .72, n + (calm ? 0 : Math.floor(T * 7) % 2 * .08)); g.fill(); g.restore(); } text('BOOM!', 0, -u * 3, u * 25, '#e2261a'); g.globalAlpha = fade; text(`${S.syl.toUpperCase()} got ${S.ps[ci]?.n}`, 0, u * 13, u * 6.4, '#fff'); g.restore();
+      const q = ease.back(boom * 5) * lerp(.86, .62, ease.inOut((boom - .75) * 2.5)), fade = clamp(boom * 3); g.save(); g.translate(cx, cy); g.rotate(-.06); g.scale(q, q); for (const [r, c, n] of [[47, INK, 0], [44.5, '#ff5a1e', 0], [36, '#ffb52b', .1], [27, '#fff3b8', .2]]) { g.save(); g.scale(1.15, .74); g.fillStyle = c; star(g, 0, 0, r * u, 14, .72, n + (calm ? 0 : Math.floor(T * 7) % 2 * .08)); g.fill(); g.restore(); } text('BOOM!', 0, -u * 4, u * 22, '#e2261a'); g.globalAlpha = fade; text(`${S.syl.toUpperCase()} got ${S.ps[ci]?.n}`, 0, u * 13, u * 8.6, '#fff'); g.restore();
     }
     if (boom < .16) { g.fillStyle = alpha('#fffbe0', calm ? .3 : 1 - boom / .16); g.fillRect(-W, -H, W * 3, H * 3); } g.restore();
     if (turn && (tick -= dt) <= 0) { tick = .72 - S.heat * .55; fx.tick(S.heat); }

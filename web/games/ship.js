@@ -17,6 +17,7 @@ css('ship', `
 .sp.flash { background:#a8262c } .sp.flash .panel { transform:translate(7px,-4px) }
 .sp .order { min-height:27%; padding:16px 18px 26px; display:flex; flex-direction:column; justify-content:center; text-align:center; background:linear-gradient(#ffd36b,${AMBER}); color:${INK}; position:relative; font-size:clamp(25px,7.8vw,38px); line-height:1.1; font-weight:700; text-wrap:balance; border-bottom:6px solid #050b1a; overflow:hidden }
 .sp .order span.new { animation:sp-order .3s cubic-bezier(.3,1.6,.5,1) } @keyframes sp-order { from { transform:translateY(-34px) scale(.8); opacity:0 } }
+.sp .order small { font-size:16px; margin-bottom:6px; color:#7a3d00 } .sp .order.none small { display:none }
 .sp .order.none { background:#16294c; color:#c9d6ef; font-size:23px } .sp .order i { position:absolute; left:0; bottom:0; height:13px; background:#0a7d58; width:100%; transform-origin:left; transition:transform .13s linear } .sp .order.late i { background:#c9302c } .sp .order.late { background:linear-gradient(#ffb08a,#ff7d55) }
 .sp .panel { flex:1; display:grid; grid-auto-rows:1fr; grid-template-columns:1fr 1fr; gap:10px; padding:12px; min-height:0 }
 .sp .ctl { background:linear-gradient(160deg,#31507c,#1d3357 60%,#18294a); border-radius:14px; padding:12px 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:12px; text-align:center; min-width:0; box-shadow:inset 0 2px 0 #ffffff2e,inset 0 -4px 0 #0005,0 4px 0 #050b1a; position:relative }
@@ -107,7 +108,7 @@ export function screen(root, api) {
     }, stop() { stop(); S = null; space?.end(); }};
 }
 export function phone(root, api) {
-  const text = h('span'), fill = h('i'), order = h('div', 'order', text, fill), panel = h('div', 'panel'), brace = h('button', 'brace', 'BRACE!');
+  const text = h('span'), fill = h('i'), order = h('div', 'order', h('small', '', 'Shout this out!'), text, fill), panel = h('div', 'panel'), brace = h('button', 'brace', 'BRACE!');
   brace.type = 'button'; brace.onpointerdown = () => { api.send({t: 'brace'}); navigator.vibrate?.(60); }; const box = h('div', 'sp', order, panel, brace); root.append(box); press(box);
   let S = null, hull = 100, held = {}, said = null;
   const set = (i, v) => { held[i] = {v, until: performance.now() + 350}; api.send({t: 'ctl', i, v}); navigator.vibrate?.(15); draw(); };
