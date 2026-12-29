@@ -36,6 +36,7 @@ css('mafia', `
 @keyframes mp-flip { from { transform:scaleX(.05) } }
 .mp .big .seal { background:#f6e9cd; color:#1c1712; padding:18px 20px; border-radius:12px; max-width:270px; font:700 23px/1.2 ${TYPE}; pointer-events:none } .mp .big canvas { width:170px; height:170px; pointer-events:none } .mp .big b { font:700 50px/1 ${SERIF} } .mp .big small { font-size:19px; font-weight:700; max-width:280px; text-wrap:balance }
 .mp .fact { background:#33241b; padding:12px 14px; border-radius:8px; font-size:19px } .mp .fact.bad { background:#c8342b; color:#fff } .mp .fact.good { background:#2f8a55; color:#fff } .mp .fact canvas { display:inline-block; width:34px; height:34px; vertical-align:middle; margin-right:10px }
+.mp .me { width:190px !important; height:190px !important; margin:auto !important; filter:none !important; flex:none; box-shadow:0 0 0 6px #6b4a1e,0 10px 26px #000a }
 .mp .grave { display:block; width:150px; height:150px; margin:0 auto; border-radius:50%; overflow:hidden; filter:grayscale(.6) }
 @media (prefers-reduced-motion:reduce) { .maf .card.hit .pic::after,.maf .votes i,.mp .big.open { animation:none } }
 `);
@@ -129,8 +130,8 @@ export function screen(root, api) {
     }
     const bob = Math.sin(T * 1.1) * .35 + level * .5; g.save(); g.translate(cx, by - u * (35 + bob - (S.phase === 'vote' || S.phase === 'verdict' ? 1.5 : 0))); glow(g, u * 16, -u * 4, u * 44, '#ff9a3c', .3); don(g, u, T, level, S, S.phase); g.restore();
     table(g, W, H);
-    const hx = cx + u * 21, hy = by - u * (1.6 + (level > .1 ? level * 3.5 : 0)), ember = .5 + .5 * Math.sin(T * 2.1);                    // flipper and cigar
-    g.save(); g.translate(hx, hy); g.rotate(-.1 - level * .1); g.fillStyle = '#5e4030'; g.beginPath(); g.moveTo(u * 9, -u * 7); g.quadraticCurveTo(-u * 1, -u * 7, -u * 5, u * 1); g.lineTo(u * 9, u * 3); g.fill(); g.fillStyle = '#fff3dc'; g.fillRect(-u * 3.2, -u * 3.6, u * 2, u * 6); g.fillStyle = '#2b2627'; g.beginPath(); g.ellipse(-u * 7, u * .2, u * 5, u * 2.7, -.15, 0, 7); g.fill(); g.rotate(-.42); g.fillStyle = '#7a4520'; g.fillRect(-u * 15.5, -u * 5, u * 10, u * 2); g.fillStyle = '#e0b04c'; g.fillRect(-u * 9, -u * 5, u * 1.2, u * 2); g.fillStyle = '#b9b0a6'; g.fillRect(-u * 17, -u * 5, u * 1.6, u * 2); g.fillStyle = mix('#c43a12', '#ffb347', ember); g.fillRect(-u * 17.4, -u * 4.9, u * .8, u * 1.8); glow(g, -u * 17, -u * 4, u * (4 + ember * 3), '#ff7a2e', .8); g.restore();
+    const hx = cx + u * 25, hy = by - u * (6 + (level > .1 ? level * 3.5 : 0)), ember = .5 + .5 * Math.sin(T * 2.1);                    // flipper and cigar
+    g.save(); g.translate(hx, hy); g.rotate(-.1 - level * .1); g.fillStyle = '#5e4030'; g.beginPath(); g.moveTo(u * 7, -u * 8); g.quadraticCurveTo(-u * 1, -u * 6, -u * 3, -u * 2); g.lineTo(-u * 2, u * 8); g.lineTo(u * 9, u * 9); g.fill(); g.fillStyle = '#fff3dc'; g.fillRect(-u * 4.2, -u * 3, u * 2, u * 6); g.fillStyle = '#2b2627'; g.beginPath(); g.ellipse(-u * 7, u * .2, u * 5, u * 2.7, -.15, 0, 7); g.fill(); g.rotate(-.42); g.fillStyle = '#7a4520'; g.fillRect(-u * 15.5, -u * 5, u * 10, u * 2); g.fillStyle = '#e0b04c'; g.fillRect(-u * 9, -u * 5, u * 1.2, u * 2); g.fillStyle = '#b9b0a6'; g.fillRect(-u * 17, -u * 5, u * 1.6, u * 2); g.fillStyle = mix('#c43a12', '#ffb347', ember); g.fillRect(-u * 17.4, -u * 4.9, u * .8, u * 1.8); glow(g, -u * 17, -u * 4, u * (4 + ember * 3), '#ff7a2e', .8); g.restore();
     if (!calm && Math.random() < dt * 7) smoke.emit({x: hx - u * 17.6, y: hy + u * 1.4, n: 1, color: '#cfc4b4', shape: 'smoke', angle: -1.5, spread: .5, speed: u * 7, gravity: -u * 1.2, drag: .25, life: 5.5, size: u * 1.5, grow: 4}); g.save(); g.globalAlpha = .5; smoke.draw(g, dt); g.restore(); g.restore();
   });
   return {
@@ -145,16 +146,17 @@ export function screen(root, api) {
       const out = wait ? null : s.out, living = wait && s.out ? [...s.living, s.out] : s.living;
       if (changed(cards, [living, out, wait || s.votes, s.roles, s.ps.map(p => [p.n, p.on])])) cards.replaceChildren(...s.ps.map((p, i) => {
         const dead = !living.includes(p.id), got = s.votes ? Object.entries(s.votes).filter(([, t]) => t === p.id).map(([v]) => s.ps.find(q => q.id === +v)).filter(Boolean) : [], role = !(wait && p.id === s.out) && s.roles[p.id];
-        const e = h('div', 'card' + (dead ? ' dead' : '') + (out === p.id ? ' hit' : ''), h('div', 'pic', badge(p.c, 130, {hat: role ? HATS[role.toLowerCase()] ?? 'fedora' : 'fedora', mood: dead ? 'out' : out ? 'scared' : ['ok', 'sly', 'ok', 'angry', 'sly'][i % 5], clear: true, yaw: 1.571 + [.3, -.3, .15, -.2, .25][i % 5]})), h('b', '', p.n), h('small', '', role || (p.on ? '' : 'phone away')), got.length && h('div', 'votes', ...got.map((v, k) => { const m = h('i', '', badge(v.c, 48)); m.style.animationDelay = k * .28 + 's'; return m; })));
+        const e = h('div', 'card' + (dead ? ' dead' : '') + (out === p.id ? ' hit' : ''), h('div', 'pic', badge(p.c, 130, {hat: role ? HATS[role.toLowerCase()] ?? 'fedora' : 'fedora', mood: dead ? 'out' : out ? 'scared' : ['ok', 'sly', 'ok', 'angry', 'sly'][i % 5], clear: true, yaw: 1.571 + [.3, -.3, .15, -.2, .25][i % 5]})), h('b', '', p.n), h('small', '', role || (p.on ? '' : 'phone away')), got.length > 0 && h('div', 'votes', ...got.map((v, k) => { const m = h('i', '', badge(v.c, 48)); m.style.animationDelay = k * .28 + 's'; return m; })));
         e.style.setProperty('--tilt', [-1.6, 1.1, -.7, 1.7, -1.2, .8, -1.5, 1.3][i % 8] + 'deg'); return e;
       }));
       if (s.line && s.line.id !== last) { last = s.line.id; buttons(); talk(s.line); } fresh = false;
     },
     event(e) {
+      if (e.k === 'phase' && !calm) head.animate([{transform: 'translateX(4vw) scale(1.25)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: 'cubic-bezier(.2,1.4,.4,1)'});
       if (e.k === 'picked') api.tone(240, 200, .08, 'sine', .1); if (e.k !== 'phase') return;
       if (e.phase === 'night') { banner(root, `Night ${S.day}`, {color: '#cfe0ff', ink: '#0a1024', ms: 2300, tilt: 0}); flash(root, '#050914', .95, 1500); fx.gong(); }
       if (e.phase === 'dawn') { flash(root, '#ffcf8a', .8, 1600); api.tone(196, 262, .6, 'triangle', .08); api.tone(262, 392, .8, 'triangle', .06, .5); }
-      if (e.phase === 'vote') { banner(root, 'Vote!', {color: '#ffd98a', ink: '#5c0f0b', ms: 1700}); shake.hit(9); fx.thud(); api.tone(110, 82, .7, 'triangle', .15); } if (e.phase === 'verdict') fx.heart();
+      if (e.phase === 'vote') { shake.hit(9); fx.thud(); api.tone(110, 82, .7, 'triangle', .15); } if (e.phase === 'verdict') fx.heart();
     },
     stop() { stop(); quiet(); said.forEach(clearTimeout); S = null; }};
 }
@@ -169,6 +171,7 @@ export function phone(root, api) {
     b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} b.classList.add('open'); b.replaceChildren(...(cls.includes('big') ? [badge(S.color, 170, {hat: HATS[S.role], mood: MOODS[S.role], clear: true})] : []), h('b', '', S.roleName), h('small', '', (cls.includes('big') ? '' : ' · ') + S.job + (S.mates?.length ? ` Your partner is ${S.mates.map(m => m.n).join(' and ')}.` : ''))); if (!peeked) { peeked = true; setTimeout(() => { const m = box.querySelector('.main'); if (m) m.disabled = false; }, 600); } };
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = shut; shut(); return b;
   }
+  const me = () => h('i', 'grave me', badge(S.color, 190, {hat: 'fedora'}));       // the same for every role
   const peek = () => secret('peek', () => ['Hold here to see your role']);
   const list = (items, pick, locked) => h('div', 'list', ...items.map(t => { const i = h('i'); if (t.c) i.append(badge(t.c, 46, {hat: 'fedora'})); else i.style.visibility = 'hidden'; const b = btn('', 'who' + (pick === t.id ? ' on' : ''), () => { api.send({t: 'choose', id: t.id}); navigator.vibrate?.(20); }); b.append(i, h('span', '', t.n + (t.me ? ' (you)' : '')), h('em', '', pick === t.id ? 'chosen' : t.note || '')); b.disabled = !!locked; return b; }));
   return {update(s) {
@@ -185,7 +188,7 @@ export function phone(root, api) {
     }
     if (phase === 'vote') { box.replaceChildren(h('h2', '', 'Who leaves the family?'), h('p', '', s.pick != null ? 'Voted. Tap someone else to change it.' : 'Most votes goes. A tie saves everyone.'), list([...s.targets, {id: 0, n: 'Nobody'}], s.pick), peek()); return; }
     const facts = (s.known || []).map(k => h('p', 'fact ' + (k.bad ? 'bad' : 'good'), `You know: ${k.n} is ${k.bad ? 'Mafia' : 'not Mafia'}`));
-    if (phase === 'talk') { const v = btn(s.ready ? `Waiting for others (${s.nready} of ${s.quorum})` : 'Ready to vote', 'main', () => api.send({t: 'ready'})); v.disabled = s.ready; box.replaceChildren(h('h2', '', "Talk! Who's lying?"), h('p', '', 'Put the phone down and look at each other. The vote opens when enough people are ready.'), v, peek()); return; }
-    box.replaceChildren(h('h2', '', 'Listen to the Godfather'), h('p', '', 'Look at the big screen.'), ...(phase === 'end' ? [] : [peek()]));
+    if (phase === 'talk') { const v = btn(s.ready ? `Waiting for others (${s.nready} of ${s.quorum})` : 'Ready to vote', 'main', () => api.send({t: 'ready'})); v.disabled = s.ready; box.replaceChildren(h('h2', '', "Talk! Who's lying?"), h('p', '', 'Put the phone down and look at each other. The vote opens when enough people are ready.'), me(), v, peek()); return; }
+    box.replaceChildren(h('h2', '', 'Listen to the Godfather'), h('p', '', 'Look at the big screen.'), me(), ...(phase === 'end' ? [] : [peek()]));
   }, stop() {}};
 }

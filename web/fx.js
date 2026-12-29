@@ -209,7 +209,7 @@ css('dial', `.fx-dial { display:inline-grid; place-items:center; width:1.9em; he
 export function dial(cls = '') {
   const n = h('span'), el = h('div', 'fx-dial ' + cls, n); let max = 0, was = null; el.hidden = true;
   return {el, set(v, hot = 10) {
-    if (v === null || v === undefined || v === '') { el.hidden = true; was = null; return; } if (v === was) return; if (was === null || v > was + 1) max = v;
+    if (v === null || v === undefined || v === '') { el.hidden = true; was = null; return; } if (v === was) return; if (was === null || v > was + 1) { max = v; el.style.transition = 'none'; el.style.setProperty('--p', 1); el.offsetWidth; el.style.transition = ''; }
     el.hidden = false; n.textContent = v; el.style.setProperty('--p', max ? Math.max(0, (v - 1) / max) : 0); el.classList.toggle('hot', v <= hot); if (v <= hot && was !== null && !calm) n.animate([{transform: 'scale(1.35)'}, {transform: 'none'}], {duration: 320, easing: 'ease-out'}); was = v;
   }};
 }

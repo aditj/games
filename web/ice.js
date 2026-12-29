@@ -4,9 +4,10 @@
 //   ice.event(e)        Thin Ice's own events: hit dash splash item count go join roundend
 // The camera tilts: nearly side-on in the lobby, high above the ice once a round starts. It rests while another game is on.
 import {h, css} from '/lib.js';
-import {clamp, lerp, ease, follow, mix, alpha, layer, glow, particles, shaker, pal, sfx, shader, confetti, grain, star} from '/fx.js';
+import {clamp, lerp, ease, follow, mix, layer, glow, particles, shaker, pal, sfx, shader, confetti, star, badge} from '/fx.js';
 const FONT = 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif', TAU = Math.PI * 2;
-css('ice', `#sea { position:fixed; inset:0; width:100%; height:100%; background:linear-gradient(#0a1c33,#0d4a5e 40%,#0c3d52) }`);
+css('ice', `#sea { position:fixed; inset:0; width:100%; height:100%; background:linear-gradient(#0a1c33,#0d4a5e 40%,#0c3d52) }
+#result li > i:has(canvas) { width:3.1vw; height:3.1vw; border:0; background:none !important }`);
 
 // Sky with northern lights above the horizon, moving water below it.
 const SEA = `uniform float hor, tilt; uniform vec2 ice; uniform float rad;
@@ -160,5 +161,6 @@ export function iceScene(cv, {tone, hiss, calm}) {
     update(st) {
       S = st; at = now(); const over = !!(st.over || st.phase === 'gameover');
       if (over && wasOver === false) { s.win(); party = confetti(document.body); } if (!over && party) { party(); party = null; } wasOver = over;
+      if (st.over) requestAnimationFrame(() => document.querySelectorAll('#result li > i').forEach((e, n) => { if (!e.firstChild && st.result?.rows[n]) e.append(badge(st.result.rows[n].c, 64, {hat: n ? '' : 'crown', mood: n ? 'ok' : 'happy'})); }));
     }, event};
 }
