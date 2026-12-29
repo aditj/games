@@ -83,6 +83,7 @@
 <script type="module">
 import {h, changed} from '/lib.js';
 import {GROUPS, art, enough, groupName, inGroup, lacks, ordinal, penguin, places, steps} from '/party.js';
+import {settingsSheet} from '/settings.js';
 const GAMES = {};                             // games load themselves from the lobby's list
 const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
 let catalog = [], view = null, viewKey = null;
@@ -123,7 +124,7 @@ function connect() {
 function forget() { try { store.removeItem('ice-name'); store.removeItem('ice-in'); } catch {} $('name').value = ''; }
 function leave() {
   playing = false; me = null; clearTimeout(retry); found(); if (ws) { ws.onclose = null; ws.close(); ws = null; }
-  view?.stop(); view = null; viewKey = null; tune?.update(null); only('join'); document.documentElement.style.removeProperty('--me'); $('kicked').hidden = true; $('ask').textContent = 'Your name'; $('note').textContent = '';
+  view?.stop(); view = null; viewKey = null; tune.update(null); only('join'); document.documentElement.style.removeProperty('--me'); $('kicked').hidden = true; $('ask').textContent = 'Your name'; $('note').textContent = '';
 }
 function kicked(was, why, title = `${was} is out!`) {
   $('kicked').replaceChildren(h('span', '', '🧑‍⚖️'), h('div', '', h('b', '', title), why || '')); $('kicked').hidden = false; $('ask').textContent = 'Pick a better name'; buzz('out');
@@ -156,6 +157,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release(); else if (playing && (!ws || ws.readyState > 1)) connect();
 });
 const send = o => ws?.readyState === 1 && ws.send(JSON.stringify(o));
+const tune = settingsSheet(send); $('how').after(tune.button);
 
 function say(t) { $('say').hidden = !t; if ($('say').textContent !== t) $('say').textContent = t; }
 function show(d) {
@@ -164,7 +166,7 @@ function show(d) {
   const key = d.mode && d.in && !d.over ? d.mode : null;
   if (key && !GAMES[key]) return;
   if (key !== viewKey) {
-    view?.stop(); view = null; viewKey = key; tune?.update(null); release(); $('mode').replaceChildren();
+    view?.stop(); view = null; viewKey = key; tune.update(null); release(); $('mode').replaceChildren();
     if (key) { document.activeElement?.blur(); view = GAMES[key].phone($('mode'), {send, stick: joystick}); }
   }
   if (view) { only('mode'); view.update(d); return; }
@@ -172,7 +174,7 @@ function show(d) {
   if (d.phase === 'lobby') {
     if (was && (was.mode ? !was.over : was.phase && !['lobby', 'gameover'].includes(was.phase))) toast('That game was stopped. Pick another!');
     if (d.trial) { only('res'); trial(d.trial, d); } else if (d.intro) { only('res'); intro(d); } else { only('lobby'); lobby(d); }
-    if (d.trial || d.intro) tune?.update(null);
+    if (d.trial || d.intro) tune.update(null);
     return;
   }
   if (d.phase === 'gameover') { only('res'); results({...d, over: true, result: {title: d.champ ? 'You won the match!' : `${d.champion || 'Someone'} won the match`, sub: '', rows: [], next: d.next}, champ: d.champ}); return; }
@@ -186,8 +188,7 @@ function show(d) {
     : d.alive ? '' : `Splash! ${d.left} still on the ice.`);
 }
 function only(id) { for (const x of ['join', 'pad', 'lobby', 'mode', 'res']) $(x).hidden = x !== id; }
-let tune = null, tab = 'top', wasSel = null;
-import('/settings.js').then(m => { tune = m.settingsSheet?.(send) || null; if (tune) { $('how').after(tune.button); $('lobby')._sig = ''; } }).catch(() => {});      // no settings: no button
+let tab = 'top', wasSel = null;
 function lobby(d) {
   const game = catalog.find(c => c.id === d.sel);
   if (!game || !changed($('lobby'), [d.name, d.color, d.sel, d.need, d.count, d.people, d.total, d.good, d.court, tab, catalog])) return;
@@ -195,7 +196,7 @@ function lobby(d) {
   if (!inGroup(tab, catalog, d).length) tab = 'top';
   $('hi').replaceChildren(penguin(d.color), h('b', '', d.name, h('small', '', d.people > 1 ? `You're in, with ${d.people - 1} other${d.people > 2 ? 's' : ''}` : "You're in. Who's next?")), button('', 'Rename', () => { const n = d.name; leave(); $('name').value = n; $('name').focus(); $('name').select(); }));
   if (changed($('pic'), game.id)) $('pic').replaceChildren(art(game));
-  $('gname').textContent = game.name; $('how').textContent = game.how; tune?.update(game);
+  $('gname').textContent = game.name; $('how').textContent = game.how; tune.update(game);
   const at = $('tabs').scrollLeft;
   $('tabs').replaceChildren(...GROUPS.filter(g => inGroup(g[0], catalog, d).length).map(g => { const b = button(tab === g[0] ? 'on' : '', `${g[1]} ${groupName(g, d.people)}`, () => { tab = g[0]; lobby(me); }); b.setAttribute('aria-pressed', tab === g[0]); return b; }));
   $('tabs').scrollLeft = at;

@@ -97,6 +97,7 @@
 <script type="module">
 import {h, changed} from '/lib.js';
 import {GROUPS, art, enough, groupName, inGroup, lacks, ordinal, penguin as bird, places, steps} from '/party.js';
+import {settingsSheet} from '/settings.js';
 const GAMES = {};                             // games load themselves from the lobby's list
 const fetchGames = list => Promise.all(list.filter(c => c.id !== 'ice' && !GAMES[c.id]).map(async c => { try { GAMES[c.id] = await import(`/games/${c.id}.js`); } catch (e) { console.error(c.id, e); } }));
 let me = 0, catalog = [], view = null, viewKey = null;
@@ -134,6 +135,7 @@ for (const id of ['start', 'addbot', 'rmbot', 'lobby'])
   $(id).onclick = e => { send(id); e.currentTarget.blur(); };
 $('court').onclick = e => { send('trial'); e.currentTarget.blur(); };
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+const tune = settingsSheet(m => send(m.t, m)); $('start').before(tune.button);
 
 // ---- sound ----
 let ac = null, muted = true;
@@ -190,12 +192,12 @@ function onEvent(e) {
 }
 
 // ---- side panels ----
-let sig = '', adult = false, tab = 'top', wasSel = null, overAt = 0, tune = null;
-import('/settings.js').then(m => { tune = m.settingsSheet?.(o => send(o.t, o)) || null; if (tune) $('start').before(tune.button); sig = ''; if (S) show(); }).catch(() => {});      // no settings: no button
+let sig = '', adult = false, tab = 'top', wasSel = null, overAt = 0;
 const cardOf = id => catalog.find(c => c.id === id);
 const button = (cls, text, click) => { const b = h('button', cls, text); b.onclick = () => { b.blur(); click(); }; return b; };
 
 function show() {
+  tune.update(!S.mode && S.phase === 'lobby' && !S.intro && !S.trial && catalog.find(c => c.id === S.sel));
   const key = S.mode && !S.over ? S.mode : null;
   if (key && !GAMES[key]) return;                // still loading
   if (key !== viewKey) {                       // swap the running game in or out
@@ -230,7 +232,7 @@ function menuScreen() {
   if (tab === 'adult' && !adult) tab = 'top';
   $('court').hidden = S.people < 3; $('court').disabled = !!S.court; $('court').textContent = S.court || '🧑‍⚖️ Kick the worst name';
   if (changed($('pic'), game.id)) $('pic').replaceChildren(art(game));
-  $('gname').textContent = game.name; $('how').textContent = game.how; tune?.update(game);
+  $('gname').textContent = game.name; $('how').textContent = game.how;
   $('start').disabled = !!S.need; $('start').textContent = !S.ps.length ? 'Scan to join first' : S.need || `Start with ${S.count}`;
   $('rmbot').disabled = !S.ps.some(p => p.bot); $('spicy').textContent = `Turn ${adult ? 'off' : 'on'} 18+ games`;
   $('tabs').replaceChildren(...GROUPS.filter(g => g[0] === 'adult' || inGroup(g[0], catalog, S).length).map(g => {

@@ -2,10 +2,8 @@
 
 from collections import Counter
 
-from .base import Mode
+from .base import Mode, setting
 
-NIGHT, TALK, VOTE = 45.0, 110.0, 40.0
-JESTER = False           # True swaps one Villager for a Jester when 5 or more play
 LEFT_AFTER = 45.0        # a phone gone this long counts as skipping town
 
 ROLES = {
@@ -44,6 +42,18 @@ SAY = {
         "I have sad news. {a} went for a long swim, in very heavy shoes. {a} was the {b}.",
         "Wake up, wake up. Everyone except {a}. {a} was the {b}. I liked {a}. I liked the watch more.",
     ],
+    # These three are for when roles stay secret until the end.
+    "death_secret": [
+        "Good morning. Well. For most of you. {a} is no longer with us. Who was {a}, really? I know. You do not.",
+        "I have sad news. {a} went for a long swim, in very heavy shoes. Whatever {a} was, {a} took it to the bottom.",
+        "Wake up, wake up. Everyone except {a}. I would tell you who {a} was, but a secret is worth money.",
+    ],
+    "voted_secret": [
+        "The family has spoken. {a}, get your coat. Were you right about {a}? I am not telling.",
+        "Goodbye, {a}. Guilty? Innocent? Sleep on it. If you can.",
+        "{a} is gone. Perhaps you are geniuses. Perhaps you are fools. We shall see in the morning.",
+    ],
+    "left_secret": ["{a} has skipped town, and told nobody why. Cowards run. Smart people run faster."],
     "saved": [
         "Good morning. The Mafia paid somebody a visit last night. But the doctor got there first. Everybody lives. How disappointing.",
         "A miracle! Somebody should be dead this morning, and is not. Thank your doctor.",
@@ -104,11 +114,18 @@ class Mafia(Mode):
     how = "Somebody here is Mafia. The Godfather runs the show out loud, and your phone tells you exactly what to do."
     min_players = 4
     bots_ok = False
+    SETTINGS = (
+        setting("talk", "Talking time", (60, 110, 180, 300), 110, "s"),
+        setting("night", "Night time", (25, 45, 75), 45, "s"),
+        setting("vote", "Voting time", (20, 40, 60), 40, "s"),
+        setting("reveal", "Reveal dead roles", (True, False), True),
+        setting("jester", "Jester (5+ players)", (True, False), False),
+    )
 
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
         n = len(self.ps)
-        deck = ["mafia"] * (1 if n <= 6 else 2) + ["detective", "doctor"] + ["jester"] * (JESTER and n >= 5)
+        deck = ["mafia"] * (1 if n <= 6 else 2) + ["detective", "doctor"] + ["jester"] * (self.opt["jester"] and n >= 5)
         deck += ["villager"] * (n - len(deck))
         # Which roles are in play is public; who has them is not.
         self.mix = ", ".join(f"{deck.count(r)} {ROLES[r][0]}{'s' if deck.count(r) > 1 and r != 'mafia' else ''}"
@@ -154,6 +171,11 @@ class Mafia(Mode):
     def by_id(self, pid):
         return next(p for p in self.ps if p.id == pid)
 
+    def fate(self, key, pid):
+        """Announce that someone is out, saying what they were unless that stays secret."""
+        return self.pick_line(key if self.opt["reveal"] else "voted_secret" if key in ("guilty", "innocent") else key + "_secret",
+                              a=self.by_id(pid).name, b=self.label(pid))
+
     def label(self, pid):
         return ROLES[self.role[pid]][0]
 
@@ -194,14 +216,14 @@ class Mafia(Mode):
                 self.picks.pop(p.id, None)
                 self.out = p.id
                 self.votes_shown = None
-                self.go("verdict", None, self.pick_line("left", a=p.name, b=self.label(p.id)))
+                self.go("verdict", None, self.fate("left", p.id))
                 return
         if self.phase in ("deal", "night", "vote") and self.hold <= 0 and not self.waiting():
             self.timer = min(self.timer, 1.2)
         if self.phase == "talk":
             if self.hold <= 0 and len(self.ready & self.living) >= self.need:
                 self.timer = min(self.timer, 0.5)
-            if self.nudge and self.timer < TALK * 0.55:
+            if self.nudge and self.timer < self.opt["talk"] * 0.55:
                 self.nudge = False
                 self.speak(self.pick_line("nudge", a=self.rng.choice(self.alive()).name))
         if self.timer > 0:
@@ -223,7 +245,7 @@ class Mafia(Mode):
         self.day += 1
         self.picks, self.ready = {}, set()
         self.out = self.votes_shown = None
-        self.go("night", NIGHT, self.pick_line("night1" if self.gentle else "night"))
+        self.go("night", self.opt["night"], self.pick_line("night1" if self.gentle else "night"))
 
     def dawn(self):
         choice = {r: [self.picks[p.id] for p in self.alive() if self.role[p.id] == r and p.id in self.picks]
@@ -242,7 +264,7 @@ class Mafia(Mode):
             self.living.discard(target)
             self.out = target
             self.buzz.append((target, "out"))
-            text = self.pick_line("death", a=self.by_id(target).name, b=self.label(target))
+            text = self.fate("death", target)
         hunch = Counter(t for t in choice["villager"] + choice["jester"] if t in self.living)
         if hunch and not self.winner():
             text += " " + self.pick_line("suspect", a=self.by_id(hunch.most_common(1)[0][0]).name)
@@ -255,11 +277,11 @@ class Mafia(Mode):
         self.ready = set()
         self.nudge = True
         self.out = None
-        self.go("talk", TALK, self.pick_line("talk"))
+        self.go("talk", self.opt["talk"], self.pick_line("talk"))
 
     def start_vote(self):
         self.picks = {}
-        self.go("vote", VOTE, self.pick_line("vote"))
+        self.go("vote", self.opt["vote"], self.pick_line("vote"))
 
     def verdict(self):
         self.votes_shown = dict(self.picks)
@@ -275,8 +297,10 @@ class Mafia(Mode):
             self.buzz.append((self.out, "out"))
             role = self.role[self.out]
             self.fooled = role == "jester"
-            key = {"mafia": "guilty", "jester": "fool"}.get(role, "innocent")
-            text = self.pick_line(key, a=self.by_id(self.out).name, b=self.label(self.out))
+            if self.fooled:                    # the game is over, so there's nothing left to hide
+                text = self.pick_line("fool", a=self.by_id(self.out).name)
+            else:
+                text = self.fate("guilty" if role == "mafia" else "innocent", self.out)
         self.go("verdict", 3.0, text)
 
     def after_verdict(self):
@@ -327,7 +351,8 @@ class Mafia(Mode):
 
     def screen(self):
         # Anyone could be looking: only public facts here, never a living player's role.
-        shown = {pid: self.label(pid) for pid in self.ids if pid not in self.living or self.phase == "end"}
+        shown = {pid: self.label(pid) for pid in self.ids
+                 if self.phase == "end" or pid not in self.living and (self.opt["reveal"] or self.fooled and pid == self.out)}
         clock = self.phase in ("night", "talk", "vote")
         return {"phase": self.phase, "day": self.day, "living": sorted(self.living), "roles": shown, "mix": self.mix,
                 "clock": min(int(self.length), max(0, int(self.timer) + 1)) if clock else None,

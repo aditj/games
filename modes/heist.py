@@ -3,17 +3,15 @@
 import math
 from collections import deque
 
-from .base import Mode
+from .base import Mode, setting
 
 W, H = 26, 14
-ROUND = 75.0
 THIEF_SPEED, CARRY_SPEED, GUARD_SPEED = 4.0, 3.3, 4.2     # tiles a second
 NOISY = 0.62              # push the stick further than this and you're heard
-BEAM, BEAM_HALF = 7.0, math.radians(30)
+BEAM, BEAM_HALF = {"weak": 5.0, "normal": 7.0, "strong": 9.5}, math.radians(30)
 CATCH_TIME = 0.55         # seconds in the light before you're nabbed
 LOOT_SPOTS = [(2, 2), (6, 3), (12, 1), (13, 3), (20, 2), (23, 3),
               (2, 11), (6, 10), (11, 12), (14, 10), (19, 11), (23, 12)]
-LOOT = 8
 EXITS = [(1.5, 7.0), (24.5, 7.0)]
 R = 0.32
 
@@ -90,11 +88,20 @@ class Heist(Mode):
     min_players = 3
     screen_every = 2
     phone_every = 3
+    SETTINGS = (
+        setting("night", "Night length", (45, 75, 120), 75, "s"),
+        setting("turns", "Turns as guard, each", (1, 2), 1),
+        setting("loot", "Jewels", (5, 8, 12), 8),
+        setting("torch", "Guard's torch", ("weak", "normal", "strong"), "normal"),
+        setting("jail", "Time out when caught", (3, 5, 10), 5, "s"),
+    )
 
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
         self.guards = list(self.ps)
         self.rng.shuffle(self.guards)
+        self.guards *= self.opt["turns"]
+        self.beam = BEAM[self.opt["torch"]]
         self.round = 0
         self.plan = {}
         self.next_round()
@@ -115,7 +122,7 @@ class Heist(Mode):
             self.b[p.id] = Body(ex, ey - 0.5 + (i // 2 % 2))
         self.b[self.guard.id] = Body(13.0, 6.5)
         self.loot = [{"x": x + 0.5, "y": y + 0.5, "s": "here"}
-                     for x, y in self.rng.sample(LOOT_SPOTS, LOOT)]
+                     for x, y in self.rng.sample(LOOT_SPOTS, self.opt["loot"])]
         self.lights = 0.0
         self.noise = None
         self.stolen = self.caught = 0
@@ -133,7 +140,7 @@ class Heist(Mode):
             self.timer -= dt
             if self.timer <= 0:
                 if self.phase == "brief":
-                    self.phase, self.timer = "play", ROUND
+                    self.phase, self.timer = "play", self.opt["night"]
                     self.event("go")
                 else:
                     self.next_round()
@@ -187,7 +194,7 @@ class Heist(Mode):
         # torch
         d = math.hypot(t.x - g.x, t.y - g.y)
         off = abs((math.atan2(t.y - g.y, t.x - g.x) - g.f + math.pi) % math.tau - math.pi)
-        lit = d < BEAM and (off < BEAM_HALF or d < 0.9) and sees(g.x, g.y, t.x, t.y)
+        lit = d < self.beam and (off < BEAM_HALF or d < 0.9) and sees(g.x, g.y, t.x, t.y)
         t.lit_t = 0.25 if lit else max(0, t.lit_t - dt)
         t.exp = t.exp + dt if lit else max(0, t.exp - dt * 0.7)
         if t.exp >= CATCH_TIME or (d < 0.75 and lit):
@@ -197,7 +204,7 @@ class Heist(Mode):
             self.buzz.append((p.id, "out"))
             self.scores[self.guard.id] += 50
             self.caught += 1
-            t.carry, t.exp, t.lit_t, t.out = None, 0.0, 0.0, 5.0
+            t.carry, t.exp, t.lit_t, t.out = None, 0.0, 0.0, self.opt["jail"]
 
     def act(self, p):
         b = self.b[p.id]
@@ -257,7 +264,7 @@ class Heist(Mode):
         spot = lambda p: self.b[p.id]
         return {"phase": self.phase, "timer": round(max(0, self.timer), 1), "round": self.round,
                 "rounds": len(self.guards), "map": ROWS, "exits": EXITS, "guard": self.guard.id,
-                "g": [round(g.x, 2), round(g.y, 2), round(g.f, 2)], "beam": [BEAM, BEAM_HALF],
+                "g": [round(g.x, 2), round(g.y, 2), round(g.f, 2)], "beam": [self.beam, BEAM_HALF],
                 "lights": self.lights > 0, "loot": self.loot,
                 "stolen": self.stolen, "caught": self.caught,
                 "seen": [{"id": p.id, "c": p.color, "n": p.name, "x": round(spot(p).x, 2),
