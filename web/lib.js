@@ -1,4 +1,5 @@
-// Small helpers shared by the big screen and the phones.
+// Small helpers shared by the big screen and the phones. Effects live in fx.js.
+import {badge, count} from '/fx.js';
 export function h(tag, cls, ...kids) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -15,19 +16,26 @@ export function changed(el, value) {
   if (el._sig === v) return false;
   el._sig = v; return true;
 }
-// Row of players along the bottom of the big screen.
-export function strip(el, ps, extra = () => '', on = () => false) {
-  if (!changed(el, ps.map(p => [p.id, p.n, p.s, p.on, extra(p), on(p)]))) return;
+// Row of players along the bottom of the big screen. `look` picks the penguins' outfit: {hat, mood(p)}.
+export function strip(el, ps, extra = () => '', on = () => false, look = {}) {
+  if (!changed(el, ps.map(p => [p.id, p.n, p.c, p.s, p.on, extra(p), on(p), look.mood?.(p)]))) return;
+  css('strip', `.strip div { transition:border-color .2s,transform .25s cubic-bezier(.3,1.7,.5,1),background .2s; background:#0b0f16d9 !important } .strip div.on { transform:translateY(-.5vw); background:#0b0f16f5 !important }
+.strip div>i { width:2.7vw; height:2.7vw; border:0; margin:-.35vw 0 -.35vw -.35vw } .strip b { font-size:1.4vw } .strip span { font-size:1.45vw } .strip em { font-size:1.15vw; color:#fff }`);
   el.className = 'strip';
-  el.replaceChildren(...ps.map(p => {
-    const dot = h('i'); dot.style.background = p.c;
-    return h('div', (on(p) ? 'on ' : '') + (p.on ? '' : 'off'), dot, h('b', '', p.n), h('span', '', p.s), h('em', '', extra(p)));
-  }));
+  const row = el._row ??= new Map(), ids = ps.map(p => p.id).join();
+  if (el._ids !== ids) { el._ids = ids; row.clear(); el.replaceChildren(...ps.map(p => { const r = {i: h('i'), b: h('b'), s: h('span'), e: h('em')}; r.box = h('div', '', r.i, r.b, r.s, r.e); row.set(p.id, r); return r.box; })); }
+  for (const p of ps) {
+    const r = row.get(p.id), mood = look.mood?.(p) || (p.on ? 'ok' : 'sleepy'), x = String(extra(p) ?? ''), pop = (n, k) => n.animate?.([{transform: `scale(${k})`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.3,1.7,.5,1)'});
+    r.box.className = (on(p) ? 'on ' : '') + (p.on ? '' : 'off'); r.b.textContent = p.n;
+    if (r.face !== p.c + mood) { if (r.face) pop(r.i, 1.4); r.face = p.c + mood; r.i.replaceChildren(badge(p.c, 48, {hat: look.hat, mood})); }
+    if (r.score !== p.s) { if (r.score !== undefined) { count(r.s, p.s); pop(r.box, 1.09); } else r.s.textContent = p.s; r.score = p.s; }
+    if (r.e.textContent !== x) { r.e.textContent = x; if (x) pop(r.e, 1.8); }
+  }
 }
-export function canvas(el) {
+export function canvas(el, sharp = 2) {          // sharp: the most pixels per point worth drawing
   const c = h('canvas'), g = c.getContext('2d'); el.append(c);
   return {c, g, fit() {
-    const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, t = c.clientHeight;
+    const d = Math.min(devicePixelRatio || 1, sharp), w = c.clientWidth, t = c.clientHeight;
     if (c.width !== Math.round(w * d) || c.height !== Math.round(t * d)) { c.width = Math.round(w * d); c.height = Math.round(t * d); }
     g.setTransform(d, 0, 0, d, 0, 0); return [w, t];
   }};
