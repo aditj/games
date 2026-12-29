@@ -169,20 +169,28 @@ The Devil is taking notes.
 """)}
 
 
+DEVIL = 2        # coins he flips, each one counted as an answer
+
+
 def bands(n):
-    """The bets for n people plus the Devil: (least, most) yeses. Both ends are ranges, to keep people safe."""
-    return [(0, 1)] + [(k, k) for k in range(2, n - 1)] + [(n - 1, n + 1)]
+    """The bets for n people plus the Devil: (least, most) yeses.
+
+    Both ends are wide enough that even someone who knows their own answer can't work out everyone else's:
+    the only yes in "2 or fewer" can't tell whether another friend said yes too.
+    """
+    top = n + DEVIL
+    return [(0, 2)] + [(k, k) for k in range(3, top - 2)] + [(top - 2, top)]
 
 
 def label(band, n):
     a, b = band
-    return str(a) if a == b else "0 or 1" if a == 0 else f"{a} or more"
+    return str(a) if a == b else f"{b} or fewer" if a == 0 else f"{a} or more"
 
 
 class Sinners(Mode):
     id, icon, name, tag = "sinners", "😈", "Room Full of Sinners", "Confess secretly, bet loudly"
     how = ("Answer each \"have you ever\" in secret, then bet on how many people said yes. "
-           "The Devil flips a coin and answers too, so nobody can prove it was you.")
+           "The Devil flips two coins and answers too, so nobody can prove it was you.")
     order = 80
     best = (4, 8)
     steps = ["Answer in secret, yes or no", "Bet how many said yes", "Own up, or blame the Devil"]
@@ -205,7 +213,7 @@ class Sinners(Mode):
 
     def go(self, phase, seconds):
         self.phase, self.timer, self.age = phase, seconds, 0.0
-        self.done = set()
+        self.done, self.closing = set(), None
         self.event("phase", phase=phase)
 
     def begin(self):
@@ -231,8 +239,10 @@ class Sinners(Mode):
         self.timer -= dt
         self.age += dt
         if self.here() and not self.waiting():
-            self.timer = min(self.timer, 1.0)
-        if self.timer > 0:
+            self.closing = (1.0 if self.closing is None else self.closing) - dt    # a change of mind stops this
+        else:
+            self.closing = None
+        if self.timer > 0 and (self.closing is None or self.closing > 0):
             return
         if self.phase == "confess":
             self.count()
@@ -249,7 +259,7 @@ class Sinners(Mode):
 
     def count(self):
         """Only the winning bet survives this. Who said what is thrown away."""
-        yes = self.rng.randrange(2) + sum(
+        yes = sum(self.rng.randrange(2) for _ in range(DEVIL)) + sum(
             self.answers[p.id] if p.id in self.answers else self.rng.randrange(2) for p in self.ps)
         self.answers = {}
         self.secret = next(i for i, (a, b) in enumerate(self.bands) if a <= yes <= b)
@@ -274,8 +284,7 @@ class Sinners(Mode):
                 return
             self.mark(p)
         elif self.phase == "confess" and kind == "redo":
-            self.answers.pop(p.id, None)
-            self.done.discard(p.id)
+            self.done.discard(p.id)        # their first answer stands until they give another
             self.dirty = True
         elif self.phase == "bet" and kind == "bet":
             i = d["n"]
@@ -302,7 +311,7 @@ class Sinners(Mode):
     def screen(self):
         out = {"phase": self.phase, "timer": max(0, round(self.timer)), "wait": [p.id for p in self.waiting()],
                "q": self.qs[self.round], "heat": LEVEL[self.qs[self.round]], "round": self.round + 1,
-               "rounds": len(self.qs), "double": self.double, "people": len(self.ps), "hush": self.hush}
+               "rounds": len(self.qs), "double": self.double, "people": len(self.ps), "devil": DEVIL, "hush": self.hush}
         if self.phase != "confess":
             out["bets"] = [label(b, len(self.ps)) for b in self.bands]
         if self.phase == "reveal":

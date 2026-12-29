@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from game import Game
-from modes import Hub, alibi, foulplay
+from modes import CARDS, Hub, alibi, foulplay
 
 DT = 1 / 20
 SHELL = {"t", "mode", "over", "result", "need", "ps", "id", "name", "color", "in"}
@@ -117,7 +117,7 @@ def room_with(game, n, seed=0, **opts):
     hub.select(game)
     for k, v in opts.items():
         hub.set_option(game, k, v)
-        assert hub.chosen[game][k] == v
+        assert hub.chosen.get(game, {}).get(k, next(s["default"] for s in CARDS[game]["settings"] if s["key"] == k)) == v
     hub.start()
     assert hub.active, hub.need()
     return hub, ps, hub.active

@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from game import Game  # noqa: E402
 from modes import CARDS, Hub, scandal, sinners  # noqa: E402
 from modes.scandal import ENDINGS, STORIES, Scandal  # noqa: E402
-from modes.sinners import HAVE_YOU_EVER, Sinners, bands  # noqa: E402
+from modes.sinners import DEVIL, HAVE_YOU_EVER, Sinners, bands  # noqa: E402
 
 DT = 0.1
 SHELL = {"t", "mode", "over", "result", "need", "ps", "id", "name", "color", "in"}
@@ -163,13 +163,13 @@ def sinners_private():
         step_to(m, "bet")
         seen.add((a, views(m)))
     assert len(seen) == 1, "a skip looks exactly like an answer"
-    # Knowing your own answer and the result, you can never be sure somebody else said yes.
+    # Knowing your own answer and the result, you can never be sure that everybody else said yes, or that nobody else did.
     for n in range(3, 9):
         for mine in (0, 1):
             for a, b in bands(n):
-                possible = {y for y in range(n) for devil in (0, 1) if a <= y + mine + devil <= b}
-                assert possible != {n - 1}, (n, mine, a, b)
-        assert [k for a, b in bands(n) for k in range(a, b + 1)] == list(range(n + 2))
+                possible = {y for y in range(n) for devil in range(DEVIL + 1) if a <= y + mine + devil <= b}
+                assert possible not in ({n - 1}, {0}), (n, mine, a, b)
+        assert [k for a, b in bands(n) for k in range(a, b + 1)] == list(range(n + DEVIL + 1))
     print("sinners: swapped answers look identical, skips are invisible, 'everyone' is never provable")
 
 

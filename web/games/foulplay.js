@@ -106,7 +106,7 @@ export function screen(root, api) {
         if (!A) { over.className = ''; over.replaceChildren(); }
         else {
           const [a, i, r] = A, k = s.suspects[a], mug = h('div', 'mug', portrait(k, 700), k.n, h('em', '', 'GUILTY'));
-          over.className = 'truth' + (ph === 'scores' || fresh ? ' now' : '');
+          over.className = 'truth' + (ph === 'scores' || fresh || api.calm ? ' now' : '');
           if (ph === 'truth') { over.replaceChildren(mug, h('div', 'said', h('p', '', k.n), h('p', '', `in the ${s.rooms[r].n} ${s.rooms[r].i}`), h('p', '', `with the ${s.items[i].n} ${s.items[i].i}`), h('p', '', s.motive))); thunder(.5); if (!fresh) [1.9, 2.5, 3.1].forEach(d => api.tone(120, 60, .3, 'square', .16, d)); api.tone(80, 40, .7, 'sawtooth', .2, 3.6); }
           else { mug.querySelector('em').style.animation = 'none'; const box = h('div', 'marks', h('h3', '', s.perfect ? 'Perfect case! Everyone solved it: +100 each.' : `${k.n}, ${s.items[i].n}, ${s.rooms[r].n}`)); for (const p of [...s.ps].sort((x, y) => (s.gain[y.id] || 0) - (s.gain[x.id] || 0))) { const d = h('i'); d.style.background = p.c; box.append(h('div', '', d, h('b', '', p.n + (p.id === s.first ? ' ⚡ first' : '')), ...['Who', 'How', 'Where'].map((t, j) => h('span', s.marks[p.id][j] ? '' : 'bad', `${s.marks[p.id][j] ? '✓' : '✗'} ${t}`)), h('em', '', '+' + (s.gain[p.id] || 0)))); } over.replaceChildren(mug, box); }
         }

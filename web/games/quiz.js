@@ -344,7 +344,7 @@ export function phone(root, api) {
     if (!it) { const wait = h('p'); body.replaceChildren(dots, mid(h('h2', '', 'All done!'), wait, btn('Change an answer', back, 'plain'))); note = null; onfill = d => { wait.textContent = d.slow.length ? `Waiting for ${d.slow.join(', ')}.` : 'Here we go…'; }; onfill(s); return; }
     const send = v => { clearTimeout(timer); flush = null; api.send({t: 'ans', k, v}); };
     if (s.step) foot.push(btn('Back', back, 'plain'));
-    if (['choice', 'number', 'text'].includes(it.kind)) foot.push(btn('Ask me another', () => api.send({t: 'swap', k}), 'plain'));
+    if (['choice', 'number', 'text'].includes(it.kind)) foot.push(btn('Ask me another', () => { clearTimeout(timer); flush = null; api.send({t: 'swap', k}); }, 'plain'));
     foot.push(btn('Skip', () => { clearTimeout(timer); flush = null; api.send({t: 'skip', k}); }, 'plain'));
     const row = h('div', 'row', ...foot);
     if (it.kind === 'own') return own(s, it, dots, row, send);

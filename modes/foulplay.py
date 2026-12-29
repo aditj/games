@@ -326,6 +326,7 @@ class FoulPlay(Mode):
 
     def go(self, phase, seconds):
         self.phase, self.timer = phase, seconds
+        self.closing = None
         self.event("phase", phase=phase)
 
     def next_case(self):
@@ -358,8 +359,12 @@ class FoulPlay(Mode):
         elif self.phase == "hunt":
             self.rescue()
             if here and all(p.id in self.locked for p in here):
-                self.timer = min(self.timer, 2.5)
-            if self.opt["hint"] and self.cleared is None and self.timer < self.opt["time"] * .35:
+                self.closing = (2.5 if self.closing is None else self.closing) - dt
+                if self.closing <= 0:
+                    self.timer = 0
+            else:
+                self.closing = None                # someone unlocked: the clock carries on where it was
+            if self.closing is None and self.opt["hint"] and self.cleared is None and self.timer < self.opt["time"] * .35:
                 self.cleared = self.rng.choice([s for s in range(self.case["n"]) if s != self.case["answer"][0]])
                 self.speak(self.rng.choice(HINT).format(s=self.case["suspects"][self.cleared]))
         if self.timer > 0:

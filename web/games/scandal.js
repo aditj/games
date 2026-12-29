@@ -58,11 +58,12 @@ export function screen(root, api) {
   }, stop() { timers.forEach(clearTimeout); }};
 }
 export function phone(root, api) {
-  const pg = h('div', 'pg'), clk = h('i'); root.append(h('div', 'scp', pg)); let draft = '', was = '';
+  const pg = h('div', 'pg'), clk = h('i'); root.append(h('div', 'scp', pg)); let draft = '', was = '', place = '';
+  const saved = (k, v) => { try { if (v === undefined) { const d = JSON.parse(sessionStorage.getItem('scandal-draft')); return d?.k === k ? d.v : ''; } sessionStorage.setItem('scandal-draft', JSON.stringify({k, v})); } catch {} return ''; };   // survives a reload
   const btn = (text, f, c = '') => { const b = h('button', c, text); b.type = 'button'; b.onclick = f; return b; }, send = (t, more) => api.send({t, ...more});
   return {update(s) {
     clk.textContent = s.phase === 'reveal' || s.phase === 'star' ? '' : s.timer;
-    const key = s.phase + s.round; if (key !== was) { was = key; draft = ''; }
+    const key = s.phase + s.round; if (key !== was) { was = key; place = JSON.stringify([s.id, s.round, s.head]); draft = s.phase === 'write' ? saved(place) : ''; }
     if (!changed(pg, [key, s.done, s.vote, s.mine, s.note, s.hidden, s.cards, s.score, s.hush])) return;
     const top = h('div', 'hd', h('b', '', 'Scandal Sheets'), h('span', '', `${s.round} of ${s.rounds}`), clk);
     const hide = btn(s.hidden ? 'You’re out of the headlines. Tap to be in' : 'Keep me out of the headlines', () => send('hide', {on: !s.hidden}), 'quiet' + (s.hidden ? ' on' : ''));
@@ -71,7 +72,7 @@ export function phone(root, api) {
     else if (s.phase === 'star') pg.replaceChildren(top, h('div', 'gap'), h('h2', '', s.you ? 'It’s you. Act surprised.' : [s.star.n, ', what have you done?'].join('')), h('p', '', 'Look at the big screen.'), h('div', 'gap'));
     else if (s.phase === 'write') {
       const typing = document.activeElement?.tagName === 'INPUT' && pg.contains(document.activeElement);
-      const inp = h('input'), form = h('form', '', inp, h('button', 'red', 'Print it')); inp.maxLength = 60; inp.placeholder = 'Write your own ending'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Your ending'); inp.value = draft; inp.oninput = () => { draft = inp.value; };
+      const inp = h('input'), form = h('form', '', inp, h('button', 'red', 'Print it')); inp.maxLength = 60; inp.placeholder = 'Write your own ending'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Your ending'); inp.value = draft; inp.oninput = () => { draft = inp.value; saved(place, draft); };
       form.onsubmit = e => { e.preventDefault(); inp.blur(); send('line', {w: inp.value}); };
       pg.replaceChildren(top, h('h2', '', ...head(s, '…')), s.own ? form : '', h('p', 'note', s.note || (s.mine ? `Filed: “${s.mine}”. You can still change it.` : s.done ? 'Skipped. We’ll cover for you.' : '')), s.cards.length ? h('p', '', s.own ? 'Or use one of these:' : 'Choose an ending:') : '', ...s.cards.map((c, n) => btn(c, () => send('card', {n}), s.mine === c ? 'on' : '')), h('div', 'gap'), skip('Skip: write one for me'));
       pg.querySelectorAll('form button').forEach(b => { b.type = 'submit'; }); if (typing) inp.focus();

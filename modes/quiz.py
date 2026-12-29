@@ -243,10 +243,11 @@ class Quiz(Mode):
             keys = [key(w) for w in (v["a"], *clean_list(v.get("w"))) if key(w)]
             if len(set(keys)) < len(keys):
                 return "Two of those answers look the same. Change one."
-            return {"v": full_own(v, self.rng)}
+            made = full_own(v, self.rng)          # tidying can turn odd spelling into something it won't accept
+            return {"v": made} if made else "Keep it friendly. Try different words."
         if not isinstance(v, str) or not key(v):
             return "Type a few letters first."
-        return "Keep it friendly. Try different words." if foul(v) else {"v": tidy(v)}
+        return "Keep it friendly. Try different words." if foul(v) or foul(tidy(v)) else {"v": tidy(v)}
 
     def write(self, p, d):
         kind, mine, at = d["t"], self.items[p.id], self.at[p.id]
@@ -272,7 +273,7 @@ class Quiz(Mode):
             if isinstance(got, str):
                 self.notes[p.id] = got
             else:
-                it.update(got, st="ok")
+                it.update(got, st="ok", draft=None)
                 self.move_on(p)
             self.dirty = True
         elif kind == "skip":
@@ -307,7 +308,8 @@ class Quiz(Mode):
                     if it["kind"] == "own":
                         v = full_own(it["draft"], self.rng)
                         it.update(v=v, st="ok" if v else "")
-                    elif it["kind"] in ("text", "final") and key(it["draft"]) and not foul(it["draft"]):
+                    elif it["kind"] in ("text", "final") and key(it["draft"]) and not foul(it["draft"]) \
+                            and not foul(tidy(it["draft"])):
                         it.update(v=tidy(it["draft"]), st="ok")
                 r = self.make_round(p, it)
                 if r:
@@ -433,7 +435,7 @@ class Quiz(Mode):
         self.event("lock", id=p.id)
 
     def everyone_in(self):
-        need = [p for p in self.here() if p is not self.cur.sub or self.cur.kind == "live"]
+        need = [p for p in self.here() if p is not self.cur.sub or self.cur.kind in ("live", "who")]
         return need and all(p.id in self.locks for p in need)
 
     def score(self):
@@ -648,7 +650,12 @@ class Quiz(Mode):
                 self.collect()
         elif ph == "ask" and self.timer <= 0:
             self.go("open", float(self.opt["time"]))
+            self.decoy = self.timer - self.rng.uniform(3, 8)
             self.event("open")
+        elif ph == "open" and self.cur.kind == "who" and self.timer < self.decoy and self.cur.sub.id not in self.locks:
+            # The writer has to look like everyone else: if they don't tap anyone, the game does it for them.
+            other = self.rng.choice([q.id for q in self.ps if q is not self.cur.sub])
+            self.lock(self.cur.sub, {"r": self.n, "v": other})
         elif ph == "open" and (self.timer <= 0 or self.everyone_in()):
             self.go("hush", HUSH)
             self.event("hush")

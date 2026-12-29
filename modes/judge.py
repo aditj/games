@@ -139,6 +139,8 @@ class Trial:
         self.left -= dt
         if self.phase == "vote":
             here = self.here()
+            ids = {p.id for p in here}             # a vote for someone who has left can be cast again
+            self.votes = {v: t for v, t in self.votes.items() if t in ids}
             if here and all(p.id in self.votes for p in here):
                 self.left = min(self.left, 0.7)
             if self.left <= 0 or len(here) < 2:
