@@ -103,7 +103,7 @@ export function misfit(s, b, t) {
   if (!s.p) return null; const gap = t - s.seen, c = tintGap(s.tint, b.tint), go = Math.min(gap, .5), jv = s.j, vx = (jv.lh.vx + jv.rh.vx) / 2;
   const x = s.p.hip.x + vx * go, d = Math.hypot(b.hip.x - x, (b.hip.y - s.p.hip.y) * .5) / s.big, r = Math.abs(Math.log(b.big / s.big));
   if (d > Math.min(6, 1.1 + 3.2 * gap) || r > (gap > 1 ? .5 : .4)) return null;
-  if (gap > .25 && c !== null && c > .5) return null;            // back after a gap wearing something else: not them
+  if (c !== null && c > (gap > .25 ? .5 : .7)) return null;      // wearing something else: not them
   return d + r * 1.5 + (c === null ? 0 : c * 2.5);
 }
 // Try every pairing and keep the best, so one person's nearest match can't steal another's.
@@ -115,7 +115,7 @@ export function follow(slots, people, t) {
   };
   go(0, 0, 0, []);
   const crowd = (b) => people.some(o => o !== b && Math.abs(o.hip.x - b.hip.x) < Math.max(o.big, b.big) * 1.1);
-  slots.forEach((s, i) => { const b = people[pick[i]]; if (!b) return; s.see(b, t); if (b.tint && !crowd(b)) s.tint = s.tint ? s.tint.map((v, k) => mix(v, b.tint[k], .2)) : b.tint; });
+  slots.forEach((s, i) => { const b = people[pick[i]]; if (!b) return; s.see(b, t); if (b.tint && !crowd(b)) { const f = (tintGap(s.tint, b.tint) ?? 0) < .35 ? .2 : .03; s.tint = s.tint ? s.tint.map((v, k) => mix(v, b.tint[k], f)) : b.tint; } });
   return people.filter((_, k) => !pick.includes(k));             // strangers
 }
 export const handUp = p => ['l', 'r'].some(s => p[s + 'w'].v > .5 && p[s + 'w'].y < p.n.y - p.big * .12 && p[s + 'e'].y < p.sh.y + p.big * .25);
@@ -132,7 +132,10 @@ export function seat(slots, people, t, aspect, ghosts = []) {
     s.forget(); s.see(b, t); s.tint = b.tint || null;
   }
   for (const s of slots) if (s.lost(t)) s.ready = false, s.good = 0;
-  if (slots.every(s => s.p)) { slots.sort((a, b) => a.p.hip.x - b.p.hip.x); slots.forEach((s, i) => Object.assign(s, who[i])); }     // names go by where you stand
+  // Names go by where you stand. With someone still missing, take the places nearest to where people are.
+  const n = slots.length, here = slots.filter(s => s.p && !s.lost(t)).sort((a, b) => a.p.hip.x - b.p.hip.x), away = slots.filter(s => !here.includes(s)); let best = 1e9, spots = [];
+  const go = (k, from, sum, row) => { if (k === here.length) { if (sum < best) { best = sum; spots = row; } return; } for (let i = from; i <= n - (here.length - k); i++) go(k + 1, i + 1, sum + Math.abs(here[k].p.hip.x / aspect - (i + .5) / n), [...row, i]); }; go(0, 0, 0, []);
+  for (let i = 0; i < n; i++) { const k = spots.indexOf(i); slots[i] = k < 0 ? away.shift() : here[k]; } slots.forEach((s, i) => Object.assign(s, who[i]));
   return ghosted;
 }
 // One thing to put right, most important first ('' = good). Directions are as the player sees them.
@@ -189,7 +192,7 @@ export class Blade {
   // The newest piece of the hand's path, in torsos from the shoulders: {a, b, t0, t1, v} or null.
   see(s) {
     if (s.n === this.n || !s.p) return null; this.n = s.n; const p = s.p, z = s.base.size, w = p[this.w], e = p[this.e]; if (!w.ok) return null;
-    const q = {x: (w.x + (w.x - e.x) * .3 - p.sh.x) / z, y: (w.y + (w.y - e.y) * .3 - p.sh.y) / z, t: s.seen}, o = this.last; this.last = q; if (!o || q.t - o.t > .16) { this.past = [q]; return null; }
+    const q = {x: (w.x + (w.x - e.x) * .3 - p.sh.x) / z, y: (w.y + (w.y - e.y) * .3 - p.sh.y) / z, t: s.seen}, o = this.last; this.last = q; const gap = o ? q.t - o.t : 9; if (gap < .5) this.pace = mix(this.pace || gap, gap, .2); if (gap > clamp((this.pace || 0) * 1.8, .16, .35)) { this.past = [q]; return null; }
     this.past.push(q); while (this.past.length > 2 && q.t - this.past[1].t >= .06) this.past.shift();      // speed over 60 ms or more: a tremble isn't a slash
     const s0 = this.past[0], d = Math.hypot(q.x - s0.x, q.y - s0.y); return {a: o, b: q, t0: o.t, t1: q.t, v: d < .26 ? 0 : d / (q.t - s0.t)};
   }

@@ -25,7 +25,7 @@ function knock(a, b, ra, rb, ma, mb, e) {
   if (v <= 0) return 0; const j = (1 + e) * v * ma * mb / w; a.vx -= j * nx / ma; a.vz -= j * nz / ma; b.vx += j * nx / mb; b.vz += j * nz / mb; return v;
 }
 export function step(ball, pins, dt) {            // returns how hard anything was hit
-  let hit = 0; const n = Math.max(1, Math.ceil(dt / .002)), d = dt / n; if (!dt) return 0;
+  let hit = 0; const n = Math.max(1, Math.round(dt / .002)), d = dt / n; if (!dt) return 0;
   for (let k = 0; k < n; k++) {
     if (ball && !ball.done) {
       if (!ball.gutter && ball.z > 5) ball.vx += ball.spin * d;
@@ -58,11 +58,11 @@ const hall = (W, H, hor) => scene('hall', hor, W, H, g => {
 export function screen(root, api) {
   return motionScreen(root, api, INFO, ({slots, round, rounds, opt, done}) => {
     const me = slots[0], sw = new Swing(NEED[opt.power] || 2.4), steer = opt.aim === 'none' ? .034 : opt.aim === 'bumpers' ? .026 : .017;
-    let pins = rack(), ball = null, throwNo = 1, first = 0, wait = 0, x = 0, say = '', sayT = 0, small = '', cam = 0, end = 0, idle = 0, speed = 0, bits = [], shake = 0, glow = 0, tapped = false;
+    let pins = rack(), ball = null, throwNo = 1, first = 0, wait = 0, x = 0, say = '', sayT = 0, small = '', cam = 0, end = 0, idle = 0, speed = 0, bits = [], shake = 0, glow = 0, tapped = false, left = 0;
     const standing = () => pins.filter(p => !p.down).length, call = (s, t = 2.2, sub = '') => { say = s; sayT = t; small = sub; };
     const party = (n, W, H) => { for (let i = 0; i < n && !api.calm; i++) bits.push({x: W * Math.random(), y: -H * .1 * Math.random(), vx: 0, vy: H * (.25 + Math.random() * .4), a: Math.random() * 6, c: ['#ff4fa3', '#4fd8ff', '#ffd34d', '#7dffb0'][i % 4], t: 2.5}); };
     const key = e => { if (e.code === 'Space' && !e.repeat) { tapped = idle > 14; e.preventDefault(); } }; addEventListener('keydown', key);
-    return {stop() { removeEventListener('keydown', key); }, hz: () => ball ? (ball.done ? 15 : 0) : end ? 0 : 30, frame(g, W, H, T, dt, fresh) {
+    return {stop() { removeEventListener('keydown', key); }, hz: () => ball ? 0 : end ? 0 : 30, frame(g, W, H, T, dt, fresh) {
       const u = H / 100, ease = 1 - Math.exp(-dt * 7); sayT -= dt; glow = Math.max(0, glow - dt); shake *= Math.exp(-7 * dt);
       if (!ball && !end) {
         if (!me.lost(T)) { x = mix(x, clamp((me.p.hip.x - me.base.hip.x) / me.base.size * .22, -.38, .38), ease * .8); idle += dt; }
@@ -70,12 +70,13 @@ export function screen(root, api) {
         if (s?.v) { ball = roll(x, s.v, s.ang * steer, s.spin * (opt.aim === 'none' ? .12 : .06), opt.aim === 'bumpers'); speed = Math.round(s.v * 3.6); idle = 0; call(s.v > 9 ? 'Rocket!' : s.v > 7 ? 'Great swing!' : 'Nice and easy', 1.1, `${speed} km/h, ${s.hand === 'l' ? 'left' : 'right'} hand`); api.hiss(1.4, .25, 260); }
         else if (s?.hint) call(s.hint, 1.4, 'I saw your arm, but it was a bit slow');
       } else if (ball) {
-        const hit = step(ball, pins, dt); if (hit > 1) { shake = Math.min(1, shake + hit * .1); api.hiss(.18, Math.min(.6, hit * .08), 2400); api.tone(620 + Math.random() * 300, 240, .1, 'square', .07); }
+        left += dt; const steps = Math.floor(left / .002); left -= steps * .002; const hit = step(ball, pins, steps * .002);       // same roll, same pins, whatever the frame rate
+        if (hit > 1) { shake = Math.min(1, shake + hit * .1); api.hiss(.18, Math.min(.6, hit * .08), 2400); api.tone(620 + Math.random() * 300, 240, .1, 'square', .07); }
         if (ball.bumped > 0 && (ball.bumped -= dt) <= 0) api.tone(200, 150, .1);
         if (ball.done && (ball.t = (ball.t || 0) + dt) > 1.4) {
-          const left = standing(), got = 10 - left - first; ball = null; sw.reset(); wait = .4;
-          if (left === 0) { const strike = throwNo === 1; call(strike ? 'STRIKE!' : 'SPARE!', 2.4, strike ? '+10 bonus' : '+5 bonus'); glow = 1; party(strike ? 90 : 50, W, H); [523, 659, 784, 1047].forEach((f, i) => api.tone(f, f, .25, 'triangle', .2, i * .1)); end = strike ? 2.6 : 2.2; first = strike ? 20 : 15; }
-          else if (throwNo === 2) { first = 10 - left; call(`${first} pin${first === 1 ? '' : 's'}`); end = 2; }
+          const up = standing(), got = 10 - up - first; ball = null; sw.reset(); wait = .4;
+          if (up === 0) { const strike = throwNo === 1; call(strike ? 'STRIKE!' : 'SPARE!', 2.4, strike ? '+10 bonus' : '+5 bonus'); glow = 1; party(strike ? 90 : 50, W, H); [523, 659, 784, 1047].forEach((f, i) => api.tone(f, f, .25, 'triangle', .2, i * .1)); end = strike ? 2.6 : 2.2; first = strike ? 20 : 15; }
+          else if (throwNo === 2) { first = 10 - up; call(`${first} pin${first === 1 ? '' : 's'}`); end = 2; }
           else { first = got; throwNo = 2; pins = pins.filter(p => !p.down); call(got ? `${got} down` : 'Gutter!', 1.5, 'One more ball'); }
         }
       } else if (end > 0 && (end -= dt) <= 0) { end = -1; done({[me.id]: first}); }

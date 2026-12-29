@@ -112,7 +112,7 @@ class Motion(Mode):
             self.dirty = True
 
     def on_msg(self, p, d):
-        if p not in self.up:
+        if p not in self.up or d.get("rev", self.rev) != self.rev:      # a tap meant for an earlier try
             return
         if d["t"] == "skip" and self.phase == "place":
             self.leave([p])
@@ -134,7 +134,7 @@ class Motion(Mode):
         later = next((i - self.turn for i in range(self.turn + 1, len(self.turns)) if p in self.turns[i][1]), None)
         return {"phase": self.phase, "up": p in up, "who": [q.name for q in up], "later": later,
                 "score": self.scores[p.id], "camera": self.cam is not None,
-                "again": self.phase == "play" and self.redone < self.redos, "alone": len(up) == 1}
+                "again": self.phase == "play" and self.redone < self.redos, "alone": len(up) == 1, "rev": self.rev}
 
 
 class Bowl(Motion):

@@ -15,19 +15,19 @@ export function screen(root, api) {
   return motionScreen(root, api, INFO, ({slots, rand, opt, delay, done}) => {
     const total = opt.poses || 20, judge = JUDGE[opt.judge] || JUDGE.normal, bpm = TEMPO[opt.tempo] || 112;
     const plan = []; let bag = [], at = 4; while (plan.length < total) { if (!bag.length) bag = MOVES.map((m, i) => [rand(), i]).sort((a, b) => a[0] - b[0]).map(q => MOVES[q[1]]).filter(m => m !== plan.at(-1)?.m); const b = Math.max(2, 4 - (plan.length / 7 | 0)); at += b; plan.push({m: bag.pop(), at, len: b}); }
-    const run = slots.map(s => ({s, score: 0, best: 0, hold: 0, looks: 0, say: '', t: 0, now: 0, streak: 0, sparks: []})); let beat = 0, i = 0, tick = -1, end = 0, burst = 0;
+    const run = slots.map(s => ({s, score: 0, best: 0, hold: 0, looks: 0, free: 0, say: '', t: 0, now: 0, streak: 0, sparks: []})); let beat = 0, i = 0, tick = -1, end = 0, burst = 0;
     const NOTES = [110, 110, 131, 98];
     return {hz: () => end ? 0 : 15, frame(g, W, H, T, dt, fresh) {
       const u = H / 100, bps = (bpm + i * 1.6) / 60; beat += dt * bps; const b = Math.floor(beat), f = beat - b;
       if (b !== tick && !end) { tick = b; api.tone(150, 45, .16, 'sine', .5); if (b % 2) api.hiss(.1, .25, 5200); const n = NOTES[(b >> 2) % 4]; api.tone(n, n, .2, 'sawtooth', .07); api.tone(n * 2, n * 2, .12, 'square', .04, .27); if (b % 4 === 2) api.tone(n * 3, n * 3, .18, 'triangle', .08, .13); }
       const cur = plan[i], n = run.length, late = delay();
       for (const r of run) {
-        r.t -= dt; if (!fresh || !cur || r.s.lost(T, .2) || r.s.seen === r.at) continue; const q = match(r.s.p, cur.m, judge), gap = clamp(r.s.seen - (r.at || 0), 0, .2); r.at = r.s.seen; if (q === null) continue;
+        r.t -= dt; if (!fresh || !cur || r.s.seen === r.at) continue; const q = match(r.s.p, cur.m, judge), gap = clamp(r.s.seen - (r.at || 0), 0, .2); r.at = r.s.seen; if (q === null) continue;
         r.now = q; r.hold = mix(r.hold, q, 1 - Math.exp(-gap / .07));             // a pose has to be held for a moment, not swept through
         const then = beat - (T - r.s.seen + Math.max(0, late - .05)) * bps; if (then > cur.at - .8 && then < cur.at + .5) { r.looks++; r.best = Math.max(r.best, r.hold); }
       }
       if (cur && beat > cur.at + .45 + late * bps) {
-        for (const r of run) { if (r.s.out) continue; r.t = .9; if (r.looks < 2) { r.say = 'Can’t see you'; r.score += 40; r.best = 0; continue; }       // the camera's fault, so not a miss
+        for (const r of run) { if (r.s.out) continue; r.t = .9; if (r.looks < 2) { r.say = 'Show me your arms'; if (r.free++ < 2) r.score += 40; r.best = 0; continue; }       // the camera's fault, so not a miss
           const q = r.best, pts = q > .86 ? 100 : q > .7 ? 70 : q > .5 ? 40 : 0; r.streak = pts === 100 ? r.streak + 1 : 0; const bonus = r.streak > 1 ? Math.min(50, r.streak * 10) : 0; r.score += pts + bonus; r.say = pts === 100 ? (bonus ? `Perfect! +${bonus}` : 'Perfect!') : pts === 70 ? 'Great' : pts ? 'OK' : 'Miss'; r.best = 0; r.looks = 0;
           if (pts === 100) { api.tone(880, 1320, .12, 'triangle', .12); if (!api.calm) for (let k = 0; k < 16; k++) { const a = Math.random() * 6.283, v = .5 + Math.random(); r.sparks.push({x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .4, t: .8, c: GLOW[k % 3]}); } } }
         burst = 1; for (const r of run) { r.hold = 0; r.looks = 0; } i++; if (i >= plan.length) end = 1.8;

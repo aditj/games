@@ -24,7 +24,7 @@ const land = (k, W, h, ground) => scene('land' + k, `${ground}`, W * 1.5, h, g =
 });
 export function screen(root, api) {
   return motionScreen(root, api, INFO, ({slots, rand, opt, delay, done}) => {
-    const pace = PACE[opt.speed] || 1, full = opt.lives || 3, obs = course(rand, pace), run = slots.map(s => { s.need = NEED[opt.moves] || 1; return {s, lives: full, score: 0, i: 0, ok: false, near: false, seen: false, flash: 0, good: 0, why: '', dust: [], air: false, best: 0, streak: 0}; }); let t = 0, end = 0, far = 0;
+    const pace = PACE[opt.speed] || 1, full = opt.lives || 3, obs = course(rand, pace), run = slots.map(s => { s.need = NEED[opt.moves] || 1; return {s, lives: full, score: 0, i: 0, ok: false, down: 0, near: false, seen: false, flash: 0, good: 0, why: '', dust: [], air: false, best: 0, streak: 0}; }); let t = 0, end = 0, far = 0;
     return {hz: () => end ? 0 : t < 1.5 ? 15 : 30, frame(g, W, H, T, dt, fresh) {
       const u = H / 100, n = run.length, top = u * 22, h = (H - top - u * 2) / n, px = W * .24, late = delay(); t += dt; g.fillStyle = '#0d2a38'; g.fillRect(0, 0, W, H);
       const speed = W * (.3 + Math.min(.12, t * .002)) / Math.sqrt(pace); far += speed * dt;
@@ -33,7 +33,7 @@ export function screen(root, api) {
         // When the body did this, on the game's clock: the camera's pictures arrive late.
         const then = t - (T - s.seen) - Math.max(0, late - .05), o = obs[r.i], doing = s.air ? 'air' : s.ducking ? 'duck' : '';
         if (o && r.lives > 0) {
-          if (fresh && s.seen > (r.at || 0)) { r.at = s.seen; if (Math.abs(then - o.t) < WIN) { r.seen = true; if (doing === (o.low ? 'air' : 'duck')) r.ok = true; else if (doing) r.near = true; } }
+          if (fresh && s.seen > (r.at || 0)) { r.at = s.seen; if (Math.abs(then - o.t) < WIN) { r.seen = true; if (doing === 'air') { if (o.low) r.ok = true; else { r.ok = false; r.near = true; } } else if (doing) { if (o.low) r.near = true; else if (s.seen - r.down > .14) r.ok = true; } } if (!s.ducking) r.down = s.seen; }        // the crouch before a jump is not a duck
           if (then - o.t > WIN || t - late - o.t > WIN + .35) {
             if (r.ok) { r.score++; r.streak++; r.good = .7; api.tone(660, 990, .1, 'triangle', .12); }
             else if (!r.seen) { r.good = .7; r.why = 'Free pass'; }              // the camera missed them: not their fault

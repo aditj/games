@@ -154,7 +154,7 @@ export function motionScreen(root, api, info, make) {
   let S = null, slots = [], game = null, key = '', cams = '', claimed = 0, ghosts = [], prevT = 0, nextT = 0, moved = 0, on = true;
   let count = 0, sent = 0, since = 0, demo = 0, okAll = 0, pause = null, extra = false, woke = 0, retried = 0, failed = -1e9, ghosted = false;
   const tell = (k, more) => api.send('motion', {k, rev: S?.rev, ...more}), mine = () => S && S.cam === api.me(), person = id => S.ps.find(p => p.id === id) || {n: '?', c: '#888', s: 0};
-  const start = async id => { ask._sig = null; const again = S?.phase === 'play' && mine(), p = tracker.open(id); draw(); await p; if (tracker.on && on) { claimed = performance.now(); tell('cam'); if (again) tell('again'); } draw(); };
+  const start = async id => { ask._sig = null; const again = S?.phase === 'play' && mine(), p = tracker.open(id); draw(); await p; if (tracker.on && on && document.hidden) { tracker.napping = tracker.camera() || true; tracker.close(); return; } if (tracker.on && on) { claimed = performance.now(); tell('cam'); if (again) tell('again'); } draw(); };
   if (tracker.wanted) start();
   const button = (label, fn, cls = '') => { const b = h('button', cls, label); b.onclick = () => { fn(); b.blur(); }; return b; };
   const picker = h('select'), skip = button('Skip this turn', () => tell('skip')), again = button('Start this turn again', () => tell('again')), without = button('', () => tell('without', {ids: missing().map(s => s.id)}));
@@ -163,7 +163,7 @@ export function motionScreen(root, api, info, make) {
   // Buttons hide while playing; moving the mouse brings them back.
   const move = () => { moved = performance.now(); }; addEventListener('pointermove', move); addEventListener('keydown', move);
   // Nobody can see a hidden tab: let go of the camera, and take it back afterwards.
-  let nap = 0; const hide = () => { clearTimeout(nap); if (document.hidden) nap = setTimeout(() => { if (tracker.on && !tracker.fake) { tracker.napping = tracker.camera() || true; tracker.close(); } }, 2500); else if (tracker.napping) { const id = tracker.napping; tracker.napping = null; tracker.wanted = true; start(id === true ? undefined : id); } }; document.addEventListener('visibilitychange', hide);
+  let nap = 0; const hide = () => { clearTimeout(nap); if (document.hidden) nap = setTimeout(() => { if (tracker.on && !tracker.fake) { tracker.napping = tracker.camera() || true; tracker.close(); } }, 2500); else if (tracker.napping) { const id = tracker.napping; tracker.napping = null; if (S && S.cam !== null && !mine()) { tracker.wanted = false; draw(); return; } tracker.wanted = true; start(id === true ? undefined : id); } }; document.addEventListener('visibilitychange', hide);
   function draw() {
     if (!S) return;
     const busy = tracker.wanted && !tracker.on, taken = S.cam !== null && !mine() && !busy; ask.hidden = mine() && tracker.on; bar.hidden = !ask.hidden;
@@ -216,15 +216,15 @@ export function motionScreen(root, api, info, make) {
     if (count > 0) { const f = count % 1; text(g, Math.ceil(count), W / 2, H * .58, u * (30 + f * 12), '#ffd34d'); }
   }
   function play(W, H, T, dt) {
-    const u = H / 100, hz = pause ? 15 : game.hz?.() ?? 30, live = slots.filter(s => !s.out), fresh = tracker.tick(T, hz), t = tracker.t;
+    const n = slots.length, u = H / 100, hz = pause ? 15 : game.hz?.() ?? 30, live = slots.filter(s => !s.out), fresh = tracker.tick(T, hz), t = tracker.t;
     if (!hz) woke = T; let strangers = []; if (fresh) strangers = follow(slots, tracker.people, t);
     const away = hz && T - woke > 1.2 ? live.filter(s => s.lost(T, .9)) : [];
     // Someone vanished: stop the clock. The camera's mistakes must not cost anyone a life.
     if (away.length && !pause) { pause = {t: 0, back: 0, who: away}; api.tone(300, 200, .2); }
     if (pause) {
-      pause.t += dt; if (away.length) { pause.back = 0; pause.who = away; } else if ((pause.back += dt) > .8) { for (const s of pause.who) if (s.p && !s.lost(T)) s.calibrate(); pause = null; }
+      pause.t += dt; if (away.length) { pause.back = 0; pause.who = away; } else if ((pause.back += dt) > .8) { for (const s of pause.who) if (s.p && !s.lost(T)) s.calibrate(); if (pause.wide) tracker.poses(n); pause = null; }
       if (pause && !pause.wide && pause.t > 1.5 && strangers.length + tracker.people.length >= tracker.n) { pause.wide = true; tracker.poses(Math.min(4, slots.length + 1)); }     // someone else may be hogging the tracker
-      if (pause && pause.t > 14) { if (away.length === live.length) { pause = null; tell('again'); return; } for (const s of away) s.out = s.left = true; pause = null; }
+      if (pause && pause.t > 14) { if (away.length === live.length) { pause = null; tell('again'); return; } for (const s of away) s.out = s.left = true; if (pause.wide) tracker.poses(n); pause = null; }
     }
     // After a gap a player is only found near where they were. Let anyone sensible take the place back.
     if (fresh && pause && pause.t > 1.2) for (const s of away) { const b = strangers.sort((a, b) => b.big - a.big).find(b => Math.abs(Math.log(b.big / (s.big || b.big))) < .7 && (pause.t > 4 || !s.tint || !b.tint || Math.hypot(...s.tint.map((v, i) => v - b.tint[i])) < .22)); if (b) { const base = s.base, n = s.jumps; const tint = s.tint; s.forget(); s.base = base; s.jumps = n; s.tint = tint; s.see(b, t); strangers = strangers.filter(q => q !== b); } }
@@ -276,10 +276,10 @@ export function motionScreen(root, api, info, make) {
 }
 const GHOST = posed([262, 268, 278, 272], .25);
 export function motionPhone(root, api, info) {
-  const box = h('div', 'mm'); root.append(box); const button = (label, t) => { const b = h('button', '', label); b.onclick = () => api.send({t}); return b; };
+  const box = h('div', 'mm'); root.append(box); const button = (label, t) => { const b = h('button', '', label); b.onclick = () => api.send({t, rev}); return b; }; let rev = 0;
   return {
     update(d) {
-      if (!changed(box, [d.phase, d.up, d.who, d.later, d.score, d.camera, d.again, d.alone])) return;
+      rev = d.rev; if (!changed(box, [d.phase, d.up, d.who, d.later, d.score, d.camera, d.again, d.alone])) return;
       const up = d.up && d.phase !== 'rest'; box.className = 'mm' + (up ? ' up' : '');
       box.replaceChildren(...(up ? [h('h2', '', 'You’re up!'), h('p', '', 'Put your phone down and stand in front of the big screen.'), h('p', '', info.brief), ...(d.phase === 'place' ? [button('Skip me', 'skip')] : [d.again && button('Camera trouble? Start again', 'again'), d.alone && button('Skip me', 'skip')].filter(Boolean))]
         : [h('h2', '', d.later === 1 ? 'You’re next!' : d.later ? `${d.later} turns until you` : 'Watch the big screen'), h('p', '', d.phase === 'rest' ? 'Changing over…' : `${list(d.who)} ${d.who.length > 1 ? 'are' : 'is'} playing. Stay out of the camera’s view.`)]), h('p', '', `Your score: ${d.score}`));
