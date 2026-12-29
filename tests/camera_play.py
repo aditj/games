@@ -61,10 +61,10 @@ class Server:
     def __exit__(self, *_): self.p.terminate(); self.p.wait()
 
 
-SHORT = {"bowl": {"rounds": 1}, "hurdle": {"lives": 1}, "dance": {"poses": 10, "tempo": "fast"}, "fruit": {"secs": 30}}
+SHORT = {"bowl": {"rounds": 1}, "hurdle": {"lives": 3}, "dance": {"poses": 10, "tempo": "fast"}, "fruit": {"secs": 30}}
 
 if __name__ == "__main__":
     with Server() as port:
         for g in [a for a in sys.argv[1:] if a in SHORT] or SHORT:
-            log, errors = asyncio.run(play(port, g, 3, SHORT[g], [(1.5, f"{g}_place.png"), (5.5, f"{g}_count.png"), (15, f"{g}_1.png"), (19, f"{g}_2.png")]))
-            d = log[-1][1]; print(g, f"{log[-1][0]:.0f}s", "over" if d["over"] else f"STUCK in {d['phase']}", d["res"] and [(r["n"], r["v"]) for r in d["res"]["rows"]], "errors:", errors)
+            log, errors = asyncio.run(play(port, g, 2, SHORT[g], [(1.5, f"{g}_place.png"), (5.5, f"{g}_count.png"), (15, f"{g}_1.png"), (19, f"{g}_2.png")]))
+            d = log[-1][1]; print(g, f"{log[-1][0]:.0f}s", "over" if d["over"] else f"STUCK in {d['phase']}", d["res"] and [(r["n"], r["v"]) for r in d["res"]["rows"]], "errors:", errors, flush=True)
