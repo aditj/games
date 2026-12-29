@@ -67,7 +67,7 @@ export function screen(root, api) {
       if (!ball && !end) {
         if (!me.lost(T)) { x = mix(x, clamp((me.p.hip.x - me.base.hip.x) / me.base.size * .22, -.38, .38), ease * .8); idle += dt; }
         const s = tapped && wait <= 0 ? {v: 8, ang: (Math.random() - .5) * .6, spin: 0, hand: 'r'} : fresh && wait <= 0 ? sw.see(me) : null; tapped = false; wait -= dt; sw.easy = idle > 14;
-        if (s?.v) { ball = roll(x, s.v, s.ang * steer, s.spin * (opt.aim === 'none' ? .12 : .06), opt.aim === 'bumpers'); speed = Math.round(s.v * 3.6); idle = 0; call(s.v > 9 ? 'Rocket!' : s.v > 7 ? 'Great swing!' : 'Nice and easy', 1.1, `${speed} km/h, ${s.hand === 'l' ? 'left' : 'right'} hand`); api.hiss(1.4, .25, 260); }
+        if (s?.v) { ball = roll(x, s.v, s.ang * steer + (Math.random() + Math.random() - 1) * .007, s.spin * (opt.aim === 'none' ? .12 : .06), opt.aim === 'bumpers'); speed = Math.round(s.v * 3.6); idle = 0; call(s.v > 9 ? 'Rocket!' : s.v > 7 ? 'Great swing!' : 'Nice and easy', 1.1, `${speed} km/h, ${s.hand === 'l' ? 'left' : 'right'} hand`); api.hiss(1.4, .25, 260); }
         else if (s?.hint) call(s.hint, 1.4, 'I saw your arm, but it was a bit slow');
       } else if (ball) {
         left += dt; const steps = Math.floor(left / .002); left -= steps * .002; const hit = step(ball, pins, steps * .002);       // same roll, same pins, whatever the frame rate
