@@ -268,6 +268,8 @@ class Server:
         self.game.remove_player(pid)
         if client:
             client.player = None
+            while not client.queue.empty():        # a slow phone must not miss this
+                client.queue.get_nowait()
             client.send({"t": "kicked", "why": why})
 
     async def join(self, client, data):

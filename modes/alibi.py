@@ -131,7 +131,7 @@ class Alibi(Mode):
         self.ready, self.point, self.since = set(), {}, {}
         self.elapsed = 0.0
         self.accused, self.how_end, self.pick, self.gain = None, None, None, {}
-        self.final = {}
+        self.final = None          # who pointed at whom, fixed once when the pointing stops
         self.go("deal", DEAL)
         self.timer = max(DEAL, self.speak(OPEN.format(l=self.loot[(self.no - 1) % len(self.loot)])) + 4)
 
@@ -198,19 +198,22 @@ class Alibi(Mode):
         elif self.phase == "guess":
             self.settle("caught")
         elif self.phase == "truth":
-            if self.no < self.opt["rounds"] and len(self.here()) >= 2:
+            if self.no < self.opt["rounds"] and len(self.here()) >= self.min_players:
                 self.next_round()
             else:
                 self.finish_by_score()
 
+    def votes(self):
+        return {pid: t for pid, t in self.point.items() if self.by_id(pid).connected}
+
     def heat(self):
-        return Counter(t for pid, t in self.point.items() if self.by_id(pid).connected)
+        return Counter(self.votes().values())
 
     def accuse(self):
-        top = self.heat().most_common(2)
+        self.final = self.votes()
+        top = Counter(self.final.values()).most_common(2)
         tied = not top or (len(top) > 1 and top[0][1] == top[1][1])
         self.accused = None if tied else top[0][0]
-        self.final = dict(self.point)
         self.go("lineup", 6.5)
         if self.accused is not None:
             self.buzz.append((self.accused, "hit"))
@@ -218,7 +221,8 @@ class Alibi(Mode):
     def settle(self, how):
         """escaped, caught, stole (caught, then named the place), ran (named it early), tripped (ran, got it wrong), fled."""
         self.how_end = how
-        self.final = self.final or dict(self.point)
+        if self.final is None:
+            self.final = self.votes()
         good = [pid for pid in self.playing if pid != self.thief]
         self.gain = {pid: 0 for pid in self.playing}
         if how != "fled":

@@ -191,12 +191,13 @@ function only(id) { for (const x of ['join', 'pad', 'lobby', 'mode', 'res']) $(x
 let tab = 'top', wasSel = null;
 function lobby(d) {
   const game = catalog.find(c => c.id === d.sel);
+  tune.update(game || null);
   if (!game || !changed($('lobby'), [d.name, d.color, d.sel, d.need, d.count, d.people, d.total, d.good, d.court, tab, catalog])) return;
   if (wasSel !== d.sel) { const first = !wasSel; wasSel = d.sel; if (!first && !inGroup(tab, catalog, d).includes(game)) tab = game.group; document.querySelector('#lobby .body').scrollTop = 0; }
   if (!inGroup(tab, catalog, d).length) tab = 'top';
   $('hi').replaceChildren(penguin(d.color), h('b', '', d.name, h('small', '', d.people > 1 ? `You're in, with ${d.people - 1} other${d.people > 2 ? 's' : ''}` : "You're in. Who's next?")), button('', 'Rename', () => { const n = d.name; leave(); $('name').value = n; $('name').focus(); $('name').select(); }));
   if (changed($('pic'), game.id)) $('pic').replaceChildren(art(game));
-  $('gname').textContent = game.name; $('how').textContent = game.how; tune.update(game);
+  $('gname').textContent = game.name; $('how').textContent = game.how;
   const at = $('tabs').scrollLeft;
   $('tabs').replaceChildren(...GROUPS.filter(g => inGroup(g[0], catalog, d).length).map(g => { const b = button(tab === g[0] ? 'on' : '', `${g[1]} ${groupName(g, d.people)}`, () => { tab = g[0]; lobby(me); }); b.setAttribute('aria-pressed', tab === g[0]); return b; }));
   $('tabs').scrollLeft = at;

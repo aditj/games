@@ -52,7 +52,7 @@ export function screen(root, api) {
   const later = (ms, f) => timers.push(setTimeout(f, ms)), clear = () => { timers.forEach(clearTimeout); timers = []; };
   const ask = s => [h('div', 'hye', 'Have you ever…'), h('div', 'q', s.q + '?')];
   function reveal(s) {
-    const n = s.people + 1, hearts = Array.from({length: n}, heart), big = h('div', 'big hid', `${s.bets[s.hit]} said yes`), say = h('div', 'say hid', s.remark), names = s.right.map(id => s.ps.find(p => p.id === id)?.n).filter(Boolean);
+    const n = s.people + s.devil, hearts = Array.from({length: n}, heart), big = h('div', 'big hid', `${s.bets[s.hit]} said yes`), say = h('div', 'say hid', s.remark), names = s.right.map(id => s.ps.find(p => p.id === id)?.n).filter(Boolean);
     const won = h('div', 'say hid', names.length ? `Read the room: ${names.join(', ')}` : 'Nobody read the room'); own = h('div', 'own hid');
     main.classList.add('end'); main.replaceChildren(h('div', 'small', ...ask(s)), h('div', 'hearts', ...hearts), big, say, won, own);
     const gap = api.calm ? 0 : 650; let t = api.calm ? 0 : 900;
@@ -66,8 +66,8 @@ export function screen(root, api) {
     if (changed(left, [s.round, s.double])) left.replaceChildren(`Confession ${s.round} of ${s.rounds}`, s.double ? h('span', 'dbl', '   Double points!') : '');
     if (changed(main, [s.phase, s.round])) {
       clear(); own = null; main.classList.remove('end');
-      if (s.phase === 'confess') main.replaceChildren(...ask(s), h('div', 'say', 'Answer on your phone. Hide your screen. The Devil flips a coin and answers too, so nobody can prove a thing.'));
-      else if (s.phase === 'bet') main.replaceChildren(h('div', 'small', ...ask(s)), h('div', 'hye', 'How many said yes?'), h('div', 'bets', ...s.bets.map(b => h('div', '', b))), h('div', 'say', `Look around. Who looks guilty? Count all ${s.people} of you, plus the Devil.`));
+      if (s.phase === 'confess') main.replaceChildren(...ask(s), h('div', 'say', 'Answer on your phone. Hide your screen. The Devil flips two coins and adds them in, so nobody can prove a thing.'));
+      else if (s.phase === 'bet') main.replaceChildren(h('div', 'small', ...ask(s)), h('div', 'hye', 'How many said yes?'), h('div', 'bets', ...s.bets.map(b => h('div', '', b))), h('div', 'say', `Look around. Who looks guilty? Count all ${s.people} of you, plus the Devil’s two coins.`));
       else reveal(s);
     }
     if (own && changed(own, s.owned)) { const names = s.owned.map(id => s.ps.find(p => p.id === id)?.n).filter(Boolean); own.textContent = names.length ? `${names.join(' and ')} ${names.length > 1 ? 'own' : 'owns'} it. Story time!` : ''; }
@@ -82,7 +82,7 @@ export function phone(root, api) {
   const btn = (text, f, c = '') => { const b = h('button', c, text); b.type = 'button'; b.onclick = f; return b; };
   return {update(s) {
     clk.textContent = s.phase === 'reveal' ? '' : s.timer;
-    const key = s.phase + s.round; if (key !== was) { was = key; all = false; }
+    const key = s.phase + s.round; if (key !== was) { was = key; all = !!s.all; }
     if (!changed(box, [key, s.done, s.bet, s.all, s.owned, s.score, s.hush])) return;
     draw(s);
   }, stop() {}};
@@ -94,7 +94,7 @@ export function phone(root, api) {
     else if (s.phase === 'bet') {
       const bet = n => send('bet', {n, all}), allb = h('button', 'all' + (all ? ' on' : ''), all ? 'All in!' : 'Go all in', h('small', '', '3 points if exactly right, or nothing')); allb.type = 'button';
       allb.onclick = () => { all = !all; if (s.bet !== null) bet(s.bet); else draw(s); };
-      box.replaceChildren(head, h('h2', '', 'How many said yes?'), h('p', '', 'Count the Devil too. 2 points if right, 1 if next to it.'), h('div', 'bt', ...s.bets.map((b, i) => btn(b, () => bet(i), s.bet === i ? 'on' : ''))), allb, h('div', 'gap'), h('p', '', s.bet !== null ? 'Bet placed. You can still change it.' : s.done ? 'No bet this time.' : ''), btn('Skip this one', () => { all = false; send('pass'); }, 'quiet'));
+      box.replaceChildren(head, h('h2', '', 'How many said yes?'), h('p', '', 'Count the Devil’s two coins too. 2 points if right, 1 if next to it.'), h('div', 'bt', ...s.bets.map((b, i) => btn(b, () => bet(i), s.bet === i ? 'on' : ''))), allb, h('div', 'gap'), h('p', '', s.bet !== null ? 'Bet placed. You can still change it.' : s.done ? 'No bet this time.' : ''), btn('Skip this one', () => { all = false; send('pass'); }, 'quiet'));
     } else if (s.hush) box.replaceChildren(head, h('div', 'gap'), h('h2', '', 'Look up. The Devil is counting…'), h('div', 'gap'));
     else box.replaceChildren(head, h('h2', '', `${s.hit} said yes`), h('div', 'huge', '+' + s.gain), h('p', '', `${s.score} ${s.score === 1 ? 'point' : 'points'} so far`), h('div', 'gap'),
       !s.own ? '' : (s.owned ? h('p', '', 'The floor is yours. Tell them everything.') : btn('That was me, and there’s a story', () => send('own'), 'all')), s.own && !s.owned ? h('p', '', 'Only if you want to: this puts your name on the big screen.') : '', btn(s.done ? 'Waiting for the others' : 'Next', () => send('next'), 'quiet'));
