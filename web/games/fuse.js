@@ -9,9 +9,9 @@ css('fuse', `
 .fp>* { max-width:100% }
 .fp.mine { background:#5a0f0a repeating-conic-gradient(from 0deg at 50% 34%,#ff3b1f40 0 9deg,#0000 9deg 18deg); box-shadow:inset 0 0 0 10px ${SUN} }
 .fp .who { font:400 28px/1.12 ${FONT}; letter-spacing:.02em; text-shadow:0 2px 0 ${INK}; text-wrap:balance; min-height:32px }
-.fp .bomb { position:relative; width:min(54vw,30dvh); aspect-ratio:1; flex:none; margin-top:34px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#8a7f86 0,#453a40 16%,#211a1f 52%,#0d090b); box-shadow:0 0 0 5px ${INK},0 12px 0 #00000040; display:grid; place-items:center; transition:transform .3s cubic-bezier(.3,1.7,.5,1); transform:scale(.8) }
+.fp .bomb { position:relative; width:min(54vw,30dvh); aspect-ratio:1; flex:none; margin-top:44px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#8a7f86 0,#453a40 16%,#211a1f 52%,#0d090b); box-shadow:0 0 0 5px ${INK},0 12px 0 #00000040; display:grid; place-items:center; transition:transform .3s cubic-bezier(.3,1.7,.5,1); transform:scale(.8) }
 .fp .bomb::before { content:''; position:absolute; top:-13%; left:58%; width:27%; height:20%; background:#382f35; border:4px solid ${INK}; border-radius:6px; transform:rotate(26deg) } .fp .bomb::after { content:''; position:absolute; top:-30%; left:80%; width:34%; aspect-ratio:1; background:radial-gradient(#fff,#ffe37a 38%,#ff9d1e); clip-path:polygon(50% 0,60% 33%,93% 15%,71% 45%,100% 62%,66% 63%,72% 100%,50% 71%,26% 98%,33% 63%,0 61%,30% 44%,8% 14%,41% 33%) }
-.fp.mine .bomb { transform:none } .fp.mine .bomb::after { animation:fp-spark .35s steps(2) infinite } @keyframes fp-spark { 50% { transform:rotate(38deg) scale(1.25) } }
+.fp.mine .bomb { transform:none; margin-top:58px } .fp.mine .bomb::after { animation:fp-spark .35s steps(2) infinite } @keyframes fp-spark { 50% { transform:rotate(38deg) scale(1.25) } }
 .fp .syl { font:400 78px/1 ${FONT}; letter-spacing:.03em; color:${SUN}; position:relative; z-index:1 } .fp .bomb.wait .syl { opacity:.55 }
 .fp .lives { background:#2a0b08cc; padding:9px 16px; border-radius:24px; display:flex; gap:7px; justify-content:center; min-height:30px } .fp .lives i { width:32px; height:29px; background:#ff3d57; clip-path:path('M16 28C6 20 0 14 0 8a8 8 0 0 1 16-3a8 8 0 0 1 16 3c0 6-6 12-16 20z') } .fp .lives i.gone { background:#0005 }
 .fp .note { font-size:21px; min-height:28px; color:${SUN}; text-shadow:0 2px 0 ${INK} }
@@ -75,7 +75,7 @@ export function screen(root, api) {
     }
     bits.draw(g, dt);
     if (S.phase === 'boom') {
-      const q = ease.back(boom * 5) * lerp(1, .7, ease.inOut((boom - .75) * 2.5)), fade = clamp(boom * 3); g.save(); g.translate(cx, cy); g.rotate(-.06); g.scale(q, q); for (const [r, c, n] of [[47, INK, 0], [44.5, '#ff5a1e', 0], [36, '#ffb52b', .1], [27, '#fff3b8', .2]]) { g.save(); g.scale(1.15, .74); g.fillStyle = c; star(g, 0, 0, r * u, 14, .72, n + (calm ? 0 : Math.floor(T * 7) % 2 * .08)); g.fill(); g.restore(); } text('BOOM!', 0, -u * 3, u * 25, '#e2261a'); g.globalAlpha = fade; text(`${S.syl.toUpperCase()} got ${S.ps[ci]?.n}`, 0, u * 13, u * 6.4, '#fff'); g.restore();
+      const q = ease.back(boom * 5) * lerp(.86, .62, ease.inOut((boom - .75) * 2.5)), fade = clamp(boom * 3); g.save(); g.translate(cx, cy); g.rotate(-.06); g.scale(q, q); for (const [r, c, n] of [[47, INK, 0], [44.5, '#ff5a1e', 0], [36, '#ffb52b', .1], [27, '#fff3b8', .2]]) { g.save(); g.scale(1.15, .74); g.fillStyle = c; star(g, 0, 0, r * u, 14, .72, n + (calm ? 0 : Math.floor(T * 7) % 2 * .08)); g.fill(); g.restore(); } text('BOOM!', 0, -u * 3, u * 25, '#e2261a'); g.globalAlpha = fade; text(`${S.syl.toUpperCase()} got ${S.ps[ci]?.n}`, 0, u * 13, u * 6.4, '#fff'); g.restore();
     }
     if (boom < .16) { g.fillStyle = alpha('#fffbe0', calm ? .3 : 1 - boom / .16); g.fillRect(-W, -H, W * 3, H * 3); } g.restore();
     if (turn && (tick -= dt) <= 0) { tick = .72 - S.heat * .55; fx.tick(S.heat); }
@@ -99,7 +99,7 @@ export function phone(root, api) {
     if (s.turn !== turn) { turn = s.turn; inp.value = ''; if (s.mine) { inp.focus(); navigator.vibrate?.(60); } }
     S = s; const mine = s.mine && s.phase === 'turn'; most = Math.max(most, s.lives); form.classList.toggle('mine', mine); bomb.classList.toggle('wait', !mine);
     who.textContent = s.phase === 'intro' ? 'Tap the box so your keyboard is ready' : s.phase === 'boom' ? (s.mine ? 'BOOM! It got you!' : 'BOOM!') : !s.lives ? `You're out. ${s.cur} has the bomb.` : mine ? 'You have the bomb! Use:' : `${s.cur} has the bomb`;
-    syl.textContent = s.phase === 'turn' ? s.syl.toUpperCase() : ''; if (s.note !== said) { said = s.note; note.textContent = said; form.classList.remove('shake'); if (said) { form.offsetWidth; form.classList.add('shake'); navigator.vibrate?.([30, 40, 30]); } }
+    syl.textContent = s.phase === 'turn' ? s.syl.toUpperCase() : ''; const n = s.phase === 'turn' ? s.note : ''; if (n !== said) { said = n; note.textContent = said; form.classList.remove('shake'); if (said) { form.offsetWidth; form.classList.add('shake'); navigator.vibrate?.([30, 40, 30]); } }
     inp.placeholder = mine ? 'type a word' : 'wait for it…'; if (changed(lives, [s.lives, most])) { lives.replaceChildren(...Array.from({length: most}, (_, i) => h('i', i < s.lives ? '' : 'gone'))); lives.setAttribute('aria-label', `${s.lives} lives left`); }
     shut = !s.lives && s.phase !== 'intro'; inp.hidden = shut; me.hidden = !shut; if (shut && changed(me, s.color)) me.replaceChildren(badge(s.color, 190, {mood: 'out'}));
   }, stop() {}};

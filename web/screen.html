@@ -97,6 +97,7 @@
 <script type="module">
 import {h, changed} from '/lib.js';
 import {iceScene} from '/ice.js';
+import {figure} from '/fx.js';
 import {GROUPS, art, enough, groupName, inGroup, lacks, ordinal, penguin as bird, places, steps} from '/party.js';
 import {settingsSheet} from '/settings.js';
 const GAMES = {};                             // games load themselves from the lobby's list
@@ -230,7 +231,7 @@ function results(r) {
   if (!changed($('result'), [r, S.need, catalog.length])) return;
   const at = places(r.rows), next = cardOf(r.next), team = at.length > 1 && at.every(p => p === 1);
   const cols = r.rows.map((row, i) => {
-    const step = h('i', '', ...(team ? [] : [h('strong', '', ordinal(at[i]))]), row.v), col = h('div', 'p' + at[i], bird(row.c, at[i] === 1 ? 'win' : ''), h('b', '', row.n), step);
+    const step = h('i', '', ...(team ? [] : [h('strong', '', ordinal(at[i]))]), row.v), col = h('div', 'p' + at[i], figure(row.c, team ? {wave: 1} : at[i] === 1 ? {hat: 'crown', wave: 1} : {mood: at[i] < 4 ? 'happy' : 'ok'}), h('b', '', row.n), step);
     step.style.animationDelay = `${Math.max(0, 3 - at[i]) * .35}s`; return col;
   });
   const order = []; cols.forEach((c, i) => i % 2 ? order.unshift(c) : order.push(c));      // winner in the middle

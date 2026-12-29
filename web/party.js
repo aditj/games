@@ -51,6 +51,6 @@ export function inGroup(id, catalog, S) {
 }
 export const groupName = (g, people) => g[0] !== 'top' ? g[2] : people > 1 ? `Good for ${people}` : 'Favourites';
 
-/** 1 for first, and people on the same score share a place. */
-export const places = rows => rows.map(r => 1 + rows.findIndex(q => q.v === r.v));
+/** 1 for first, and people on the same score share a place. Roles instead of scores (Mafia) have no order. */
+export const places = rows => rows.every(r => !/\d/.test(r.v)) ? rows.map(() => 1) : rows.map(r => 1 + rows.findIndex(q => q.v === r.v));
 export const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');

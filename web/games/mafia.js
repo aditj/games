@@ -7,7 +7,8 @@ css('mafia', `
 .maf .right { position:absolute; left:49vw; right:3vw; top:4vh; height:69vh; display:flex; flex-direction:column; justify-content:center; gap:2.4vh }
 .maf h2 { font:700 6vw/1 ${SERIF}; letter-spacing:-.01em; text-wrap:balance; color:#fff4dc; text-shadow:0 .3vw 1.4vw #000a }
 .maf h2::after { content:''; display:block; width:7vw; height:.35vw; background:#c8342b; margin-top:1.8vh }
-.maf .do { font-size:2vw; line-height:1.3; color:#f2bd55; text-wrap:pretty }
+.maf .do { font-size:2.3vw; line-height:1.3; color:#f2bd55; text-wrap:pretty }
+.maf .do.role { font-size:3.6vw; font-weight:900; line-height:1.1; color:#ffd36b }
 .maf .do:empty { display:none }
 .maf .line { font:italic 600 2.35vw/1.38 Baskerville,Georgia,serif; text-wrap:pretty; min-height:16vh; text-shadow:0 .1vw .6vw #000 }
 .maf .line span { opacity:0; transition:opacity .25s } .maf .line span.in { opacity:1 }
@@ -143,6 +144,7 @@ export function screen(root, api) {
         : s.phase === 'talk' ? `Talk out loud! Tap “Ready to vote” when you've heard enough (${s.ready} of ${s.quorum}).` : s.phase === 'vote' ? (s.wait ? `Vote on your phone. Waiting for ${s.wait}.` : 'All votes are in.') : '';
       if (s.line && s.line.id !== last) speech(s.line.text, fresh, s.out && name(s.out));
       const wait = performance.now() < held; if (wait && !cards._again) { cards._again = 1; setTimeout(() => { cards._again = 0; if (S) this.update(S); if (S?.out) { fx.stamp(); fx.gong(); shake.hit(12); flash(root, '#c8342b', .45, 700); } }, held - performance.now() + 20); }
+      const shown = !wait && s.out && s.roles[s.out]; todo.classList.toggle('role', !!shown && s.phase !== 'end'); if (shown && s.phase !== 'end') todo.textContent = `${name(s.out)} was ${{Mafia: 'Mafia', Detective: 'the Detective', Doctor: 'the Doctor'}[shown] || 'a ' + shown}`;
       const out = wait ? null : s.out, living = wait && s.out ? [...s.living, s.out] : s.living;
       if (changed(cards, [living, out, wait || s.votes, s.roles, s.ps.map(p => [p.n, p.on])])) cards.replaceChildren(...s.ps.map((p, i) => {
         const dead = !living.includes(p.id), got = s.votes ? Object.entries(s.votes).filter(([, t]) => t === p.id).map(([v]) => s.ps.find(q => q.id === +v)).filter(Boolean) : [], role = !(wait && p.id === s.out) && s.roles[p.id];

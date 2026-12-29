@@ -175,6 +175,10 @@ export function badge(color, px = 48, o = {}) {   // a still portrait for lists;
   const r = px * (tall ? .35 : .41); pal(g, px / 2, px * (tall ? 1.17 : 1.15), r, color, {t: 1, ground: false, bust: true, ...o}); c.className = 'pal'; return c;
 }
 
+export function figure(color, o = {}) {              // a whole standing penguin for a podium; size it with CSS
+  const c = sheet(320, 400), g = c.getContext('2d'); pal(g, 160, 375, 118, color, {t: 1, mood: 'happy', ...o}); c.className = 'pg'; return c;
+}
+
 // ---- big moments (DOM, so they sit above any canvas) ----
 css('fx', `
 .fx-banner { position:absolute; left:4vw; right:4vw; top:34vh; text-align:center; pointer-events:none; z-index:6; font-weight:900; font-size:9vw; line-height:1; color:var(--fx-c); -webkit-text-stroke:.9vw var(--fx-i); paint-order:stroke fill; animation:fx-in var(--fx-ms) both }
@@ -204,7 +208,7 @@ export function press(root) {
 }
 
 css('dial', `.fx-dial { display:inline-grid; place-items:center; width:1.9em; height:1.9em; border-radius:50%; background:conic-gradient(var(--ring,#ffd34d) calc(var(--p,1)*360deg),#0000 0) , var(--back,#0008); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; position:relative; transition:--p 1s linear }
-.fx-dial>span { display:grid; place-items:center; width:1.58em; height:1.58em; border-radius:50%; background:var(--back,#111) } .fx-dial.hot { --ring:var(--hot,#ff4d4d); color:var(--hot,#ff4d4d) }
+.fx-dial>span { display:grid; place-items:center; width:1.58em; height:1.58em; border-radius:50%; background:var(--back,#111) } .fx-dial.hot { --ring:var(--hot,#ff4d4d); --back:#d8262f !important; color:#fff }
 @property --p { syntax:'<number>'; inherits:true; initial-value:1 }`);
 export function dial(cls = '') {
   const n = h('span'), el = h('div', 'fx-dial ' + cls, n); let max = 0, was = null; el.hidden = true;

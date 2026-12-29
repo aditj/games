@@ -56,9 +56,9 @@ export function screen(root, api) {
       else { const c = Math.cos(gf), s = Math.sin(gf), torch = () => { g.save(); g.translate(gx + c * .5, gy - .06 + s * .34); g.rotate(Math.atan2(s * .8, c)); g.fillStyle = '#0a0f20'; g.fillRect(-.3, -.09, .42, .18); g.fillStyle = '#ffd34d'; g.fillRect(.1, -.13, .13, .26); g.restore(); glow(g, gx + c * .74, gy - .06 + s * .5, .5, '#fff3c0', .9); }; if (s < 0) torch(); pal(g, gx, gy + .42, .54, guard?.c || '#ffffff', {t: T, yaw: gf, hat: 'guard', mood: S.seen.length ? 'angry' : pings.length ? 'wow' : 'ok', walk}); if (s >= 0) torch(); }
     bits.draw(g, dt); g.restore();
     if (S.lights) for (const x of [1, 25]) glow(g, x, .6, 2.4 + Math.sin(T * 20) * .5, '#ff3b2f', .85);
-    pops = pops.filter(p => (p.t += dt) < 2); pops.forEach(p => { const q = ease.back(p.t * 5); g.save(); g.globalAlpha = clamp((2 - p.t) * 3); g.translate(clamp(p.x, 3.4, 22.6), Math.max(1.3, p.y - .9 - ease.out(p.t) * .8)); g.rotate(p.r); g.scale(q, q); g.font = `900 1.25px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = .32; g.strokeStyle = '#070a16'; g.strokeText(p.text, 0, 0); g.fillStyle = p.c; g.fillText(p.text, 0, 0); g.restore(); }); g.restore();
+    pops = pops.filter(p => (p.t += dt) < 2); pops.forEach(p => { const q = ease.back(p.t * 5); g.save(); g.globalAlpha = clamp((2 - p.t) * 3); g.translate(clamp(p.x, 3.4, 22.6), Math.max(1.3, p.y - .9 - ease.out(p.t) * .8)); g.rotate(p.r); g.scale(q, q); g.font = `900 ${p.s}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = .32; g.strokeStyle = '#070a16'; g.strokeText(p.text, 0, 0); g.fillStyle = p.c; g.fillText(p.text, 0, 0); g.restore(); }); g.restore();
   });
-  const pop = (x, y, c, r, text) => { while (pops.some(p => Math.abs(p.y - y) < 1.4 && Math.abs(p.x - x) < 9)) y += 1.5; pops.push({x, y: Math.min(y, 13), t: 0, c, r, text}); };
+  const pop = (x, y, c, r, text, s = 1.25) => { while (pops.some(p => Math.abs(p.y - y) < 1.4 && Math.abs(p.x - x) < 9)) y += 1.5; pops.push({x, y: Math.min(y, 13), t: 0, c, r, text, s}); };
   let key = '';
   return {
     update(s) {
@@ -70,7 +70,7 @@ export function screen(root, api) {
     event(e) {
       if (e.k === 'ping') { pings.push({x: e.x, y: e.y, t: 0}); api.tone(150, 90, .06, 'sine', .15); }
       if (e.k === 'caught') { const p = who(e.id); pop(e.x, Math.max(2.4, e.y), '#ffd34d', -.05, `${p?.n || 'Thief'} nabbed!`); bits.emit({x: e.x, y: e.y, n: 26, color: ['#ffd34d', '#ffffff', p?.c || '#ff7a66'], shape: 'star', speed: 7, life: .9, size: .3, drag: 3}); shake.hit(.28); flash(root, '#ffd34d', .28); api.tone(700, 200, .4, 'square', .12); fx.thud(); }
-      if (e.k === 'stolen') { const p = who(e.id); pop(13, 4, '#7df3ea', .02, `${p?.n} got away with one!`); fx.coin(); [600, 800, 1100].forEach((f, i) => api.tone(f, f, .12, 'triangle', .2, i * .09)); }
+      if (e.k === 'stolen') { const p = who(e.id); pop(13, 1.5, '#7df3ea', 0, `${p?.n} got away with one!`, .95); fx.coin(); [600, 800, 1100].forEach((f, i) => api.tone(f, f, .12, 'triangle', .2, i * .09)); }
       if (e.k === 'grab') { api.tone(1200, 1500, .15); fx.ding(); } if (e.k === 'lights') { flash(root, '#fff3c0', .7, 500); api.tone(300, 320, .3, 'square', .1); fx.thud(); } if (e.k === 'brief') fx.gong(); if (e.k === 'go') fx.whoosh();
     }, stop() { stop(); S = null; }};
 }
@@ -101,6 +101,6 @@ export function phone(root, api) {
     const c = 'say' + (s.guard || s.phase !== 'play' ? '' : s.lit ? ' hot' : s.loud ? ' loud' : ''); if (say.className !== c) say.className = c;
     const line = s.phase === 'brief' ? (s.guard ? 'Shine your torch on thieves to catch them' : `${s.gn} is guarding. Push the stick gently to stay silent.`) : s.phase === 'tally' ? `Night over. You have ${s.score} points.`
       : s.guard ? `Red rings are footsteps · ${s.timer}s` : s.out > 0 ? `Nabbed! Back in ${Math.ceil(s.out)}` : s.lit ? "You're in the light! Run!" : s.loud ? 'They can hear you!' : s.carry ? 'Get the jewel to an exit!' : `Sneak to a jewel · ${s.timer}s`; if (say.textContent !== line) say.textContent = line;
-    const ready = s.cd <= 0, t = ready ? (s.guard ? 'LIGHTS ON' : 'THROW COIN') : String(Math.ceil(s.cd)); act.disabled = !ready || s.phase !== 'play'; if (act.textContent !== t) act.textContent = t;
+    const ready = s.cd <= 0 && !(s.out > 0), t = s.out > 0 ? 'NABBED' : ready ? (s.guard ? 'LIGHTS ON' : 'THROW COIN') : String(Math.ceil(s.cd)); act.disabled = !ready || s.phase !== 'play'; if (act.textContent !== t) act.textContent = t;
   }, stop() { on = false; removeEventListener('resize', wake); un(); }};
 }
