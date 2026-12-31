@@ -215,7 +215,7 @@ export function phone(root, api) {
       const hunt = s.phase === 'hunt', got = s.got != null, over = s.phase === 'reveal';
       if (s.taps !== taps) { taps = s.taps; pending = 0; if (s.note) hint = s.note; } if (s.lock > 0) { const e = performance.now() + s.lock * 1000; if (!lockEnd || Math.abs(e - lockEnd) > 600) lockEnd = e; } else lockEnd = 0;
       top.hidden = !hunt || got; map.hidden = !(hunt && !got || over); full.hidden = !map.hidden; end.hidden = !over;
-      if (over) hint = ''; say(); clk.textContent = s.timer; clk.classList.toggle('hot', s.timer <= 10); map.querySelector('.zoom').hidden = over;
+      if (over) hint = ''; if (hunt && was?.phase !== 'hunt') msg._sig = ''; say(); clk.textContent = s.timer; clk.classList.toggle('hot', s.timer <= 10); map.querySelector('.zoom').hidden = over;
       if (changed(who, s.scene)) who.replaceChildren(portrait(s.look), list(s.words));
       if (over && was?.phase !== 'reveal' && sc && placed) fly(s.spot[0], s.spot[1] - 42 * sc.size, 110 / (84 * sc.size)); if (was?.phase !== s.phase) dirty = true;
       if (!full.hidden && changed(full, [s.scene, s.phase, got, s.left])) full.replaceChildren(...(got ? [h('h2', '', s.rank === 1 ? 'You found him first!' : 'You found him!'), h('div', 'gain', '+' + s.gain), h('p', '', `It took you ${s.got} seconds.`), h('div', 'face', badge(s.color, 150, {mood: 'happy'})), h('p', '', s.left ? `Shh. ${s.left === 1 ? 'One person is' : s.left + ' people are'} still looking.` : 'Everyone has him!')]
