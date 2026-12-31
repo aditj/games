@@ -15,8 +15,12 @@
   h1 { font-size:4vw; line-height:.95; font-weight:900; letter-spacing:-.03em }
   .join { display:flex; flex-direction:column; gap:1vh; font-size:1.5vw; overflow-wrap:anywhere }
   .join b { font-size:1.9vw; color:var(--sun) }
+  .qrs { display:flex; gap:1.6vw; align-items:flex-start }
+  .qrs:has(.wifi) .join { width:min(13vw,25vh); font-size:1.1vw }
+  .qrs:not(:has(.wifi)) .step { display:none }
   .join img { width:min(17vw,31vh); aspect-ratio:1; border-radius:1vw; display:block; background:#fff }
-  #side.mini { bottom:3.5vh; width:20vw } .mini h1 { font-size:2.6vw } .mini .join { margin-top:auto; font-size:1.4vw } .mini .join b, .mini #court { display:none } .mini .join img { width:min(8vw,18vh) }
+  #side.mini { bottom:3.5vh; width:20vw } .mini h1 { font-size:2.6vw } .mini .join { margin-top:auto; font-size:1.4vw } .mini .join b, .mini #court { display:none } .mini .join img { width:min(8vw,18vh) } .mini .wifi { display:none } .mini .qrs .join { width:auto } .mini .step { display:none }
+  .qrs:has(.wifi) .join img { width:100% }
   #court { background:#ffffff1f; font-size:1.4vw; flex:none } #court:hover { background:#ffffff33 } #court:disabled { background:none; padding-left:0; color:#bfe0ec; cursor:default }
   #hero { position:fixed; right:2.4vw; top:9.5vh; width:28vw; height:51vh; border-radius:1.6vw; background:var(--deep); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1vw 3vw #0005 }
   #hero .art { height:19vh; flex:none; font-size:12vh }
@@ -76,7 +80,10 @@
 <canvas id="c"></canvas>
 <aside id="side">
   <h1 id="title">Game Night</h1>
-  <div class="join"><b>Scan to join</b><img src="/qr.svg" alt="QR code to join the game"><span id="url"></span></div>
+  <div class="qrs">
+    <div class="join wifi"><b>1. Wi-Fi</b><img src="/wifi.svg" alt="QR code to join the Wi-Fi" onerror="this.parentNode.remove()"></div>
+    <div class="join"><b><span class="step">2. </span>Scan to join</b><img src="/qr.svg" alt="QR code to join the game"><span id="url"></span></div>
+  </div>
   <button id="court" hidden></button>
 </aside>
 <section id="hero" hidden><div id="pic"></div><div class="txt"><h2 id="gname"></h2><p id="how"></p></div><div class="go"><button id="start">Start</button></div></section>

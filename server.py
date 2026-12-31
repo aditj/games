@@ -81,6 +81,10 @@ class Client:
         self.queue.put_nowait(msg if isinstance(msg, str) else json.dumps(msg))
 
 
+WIFI = None
+URL_FILE = None
+
+
 class Server:
     def __init__(self, url, wins, tunnel_port=None, settings=None):
         self.url = url
@@ -153,6 +157,17 @@ class Server:
 
     async def qr(self, _):
         svg = segno.make(self.url, error="m").svg_inline(
+            scale=8, border=2, dark="#0b3a53", light="#ffffff", omitsize=True)
+        svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1) \
+            if "xmlns" not in svg else svg
+        return web.Response(text=svg, content_type="image/svg+xml",
+                            headers={"Cache-Control": "no-store"})
+
+    async def wifi_qr(self, _):
+        if not WIFI:
+            raise web.HTTPNotFound()
+        esc = lambda v: re.sub(r'([\\;,:"])', r'\\\1', v)
+        svg = segno.make(f"WIFI:T:WPA;S:{esc(WIFI[0])};P:{esc(WIFI[1])};;", error="m").svg_inline(
             scale=8, border=2, dark="#0b3a53", light="#ffffff", omitsize=True)
         svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1) \
             if "xmlns" not in svg else svg
@@ -350,6 +365,25 @@ class Server:
                     s.send({"t": "hello", "url": self.url, "games": self.hub.catalog(), "you": s.no, "adult": self.hub.adult})
         print("  The public link has closed.", flush=True)
 
+    async def watch_url_file(self, _app):
+        async def poll():
+            last = None
+            while True:
+                try:
+                    url = Path(URL_FILE).read_text().strip()
+                except OSError:
+                    url = ""
+                if url and url != last:
+                    last = self.url = url
+                    print(f"  Join link: {url}", flush=True)
+                    for s in self.screens:
+                        s.send({"t": "hello", "url": self.url, "games": self.hub.catalog(), "you": s.no, "adult": self.hub.adult})
+                await asyncio.sleep(2)
+        task = asyncio.create_task(poll()) if URL_FILE else None
+        yield
+        if task:
+            task.cancel()
+
     # ---- loop ----------------------------------------------------------------
     async def loop(self, _app):
         task = asyncio.create_task(self.run())
@@ -426,6 +460,7 @@ def make_app(url, wins=WINS_TO_TAKE_MATCH, tunnel_port=None, settings=None, intr
     app.router.add_get("/", srv.page("screen.html"))
     app.router.add_get("/play", srv.page("play.html"))
     app.router.add_get("/qr.svg", srv.qr)
+    app.router.add_get("/wifi.svg", srv.wifi_qr)
     app.router.add_get(r"/voice/{n:\d{1,4}}", srv.voice)
     app.router.add_get(r"/art/{pid:\d{1,6}}", srv.art)
     for name, kind in (("vision_bundle.mjs", "text/javascript"),
@@ -439,6 +474,7 @@ def make_app(url, wins=WINS_TO_TAKE_MATCH, tunnel_port=None, settings=None, intr
     app.router.add_get("/ws/play", srv.phone_ws)
     app.cleanup_ctx.append(srv.loop)
     app.cleanup_ctx.append(srv.tunnel)
+    app.cleanup_ctx.append(srv.watch_url_file)
     return app
 
 
@@ -450,8 +486,13 @@ if __name__ == "__main__":
     ap.add_argument("--tunnel", action="store_true",
                     help="make a temporary public link with cloudflared")
     ap.add_argument("--intro", type=float, default=9, help="seconds of how to play before a new game (0 for none)")
+    ap.add_argument("--wifi", nargs=2, metavar=("NAME", "PASSWORD"), help="show a QR that joins this Wi-Fi")
+    ap.add_argument("--url-file", help="file holding the join link; the QR follows it when it changes")
+    ap.add_argument("--url", help="full join link for the QR code")
     args = ap.parse_args()
-    url = f"http://{args.ip or lan_ip()}:{args.port}/play"
+    WIFI = tuple(args.wifi) if args.wifi else None
+    URL_FILE = args.url_file
+    url = args.url or f"http://{args.ip or lan_ip()}:{args.port}/play"
     print(f"\n  Big screen:  http://localhost:{args.port}\n  Phones:      {url}\n", flush=True)
     web.run_app(make_app(url, max(1, args.wins), args.port if args.tunnel else None,
                          Path(__file__).parent / "settings.json", max(0, args.intro)), host="0.0.0.0", port=args.port, print=None)
