@@ -4,26 +4,33 @@ from .base import Mode, setting
 
 REVEAL = 6.5
 MAX_POINTS = 40000
-EASY = """apple banana pizza house tree car sun moon star fish cat dog snake spider flower boat plane train key
-clock hat shoe sock cup spoon fork bed chair door window ladder book pencil balloon kite rainbow cloud snowman
-umbrella candle guitar drum bell ball robot ghost crown heart egg carrot mushroom cactus duck penguin elephant
-giraffe rabbit pig cow bee butterfly turtle whale shark octopus glasses tooth nose ear hand foot fire bridge
-tent cake donut burger lollipop cheese ice cream camera television lamp rocket bus bicycle anchor""".split()
-EASY = [w for w in EASY if w not in ("ice", "cream")] + ["ice cream"]
-MEDIUM = """volcano|lighthouse|windmill|skateboard|helicopter|submarine|dinosaur|dragon|mermaid|pirate|wizard|vampire
-zombie|astronaut|scarecrow|treasure map|haunted house|roller coaster|traffic light|washing machine|hot air balloon
-birthday party|campfire|waterfall|sandcastle|parachute|trampoline|telescope|microscope|toilet paper|toothbrush
-vacuum cleaner|shopping trolley|fire engine|police car|swimming pool|bow tie|high heels|sunglasses|headphones
-selfie|popcorn|spaghetti|sushi|taco|pineapple|chef|barber|dentist|juggler|ballerina|magician|snorkel|igloo
-pyramid|sphinx|eiffel tower|kangaroo|flamingo|hedgehog|chameleon|jellyfish|peacock|beehive|spider web|bird cage
-tug of war|chess|bowling|golf|surfing|fishing|yoga|karate|sleepwalking|sneezing|snoring|earthquake|tornado""".replace("\n", "|").split("|")
-HARD = """jet lag|hangover|plot twist|writer's block|bad hair day|awkward silence|wifi password|low battery|traffic jam
-midlife crisis|stage fright|brain freeze|cold feet|couch potato|black hole|time travel|gravity|evolution|karma
-blind date|first kiss|hide and seek|musical chairs|love triangle|double chin|personal trainer|speed dating
-climate change|global warming|identity theft|insomnia|homesick|jealousy|nostalgia|revenge|gossip|deadline
-procrastination|electricity|sunburn|hiccups|goosebumps|deja vu|daydream|hypnosis|allergy|gluten free|leap year
-lost luggage|terms and conditions|elevator music|photobomb|autocorrect|spoiler alert|inside job|loan shark
-elephant in the room|piece of cake|raining cats and dogs|third wheel|wild goose chase|bucket list|night owl""".replace("\n", "|").split("|")
+EASY = """ant|axe|backpack|bat|bathtub|bear|belt|bone|bottle|bowl|bread|broom|brush|bucket|button|camel|cherry|chimney
+comb|corn|crab|curtain|desk|dice|dolphin|donkey|doughnut|envelope|eye|feather|fence|flag|fox|frog|glove|grapes
+hammer|helmet|horse|hot dog|jacket|jar|kettle|ladybug|leaf|lemon|lightning|lion|lips|lock|magnet|map|milk|monkey
+moustache|mountain|mouse|nail|necklace|nest|onion|owl|paintbrush|pan|panda|pear|piano|pillow|pizza slice|pumpkin
+ring|road|rope|ruler|sandwich|saw|scissors|seal|sheep|shirt|skull|sled|snail|soap|stairs|strawberry|sword|teapot
+teddy bear|tie|tomato|towel|tractor|trophy|trumpet|truck|vase|watch|watermelon|whistle|worm|zebra|zip""".replace("\n", "|").split("|")
+MEDIUM = """acrobat|alarm clock|ambulance|archery|avalanche|bagpipes|barbecue|beach towel|beekeeper|binoculars|boxing
+bubble bath|bulldozer|bungee jumping|bunk bed|car wash|castle|chandelier|cheerleader|chopsticks|cinema|clown|compass
+conveyor belt|cowboy|crocodile|crossword|cuckoo clock|detective|disco ball|diving board|dog walker|drawbridge|dreamcatcher
+escalator|fairy|ferris wheel|fireworks|fortune cookie|fortune teller|garden gnome|gladiator|gorilla|graveyard|hammock
+hula hoop|ice skating|jack in the box|jigsaw|jukebox|kebab|king kong|knight|lava lamp|lawn mower|lemonade stand|limbo
+limousine|lobster|marathon|maze|mousetrap|mummy|ninja|oasis|ostrich|paper plane|photo booth|pillow fight|pinball|plumber
+pogo stick|porcupine|quicksand|ramen|remote control|rocking chair|sauna|saxophone|scuba diver|seesaw|shipwreck|shower cap
+skeleton|skiing|sloth|slot machine|smoothie|sprinkler|statue of liberty|stonehenge|sumo wrestler|swiss army knife
+tattoo|tightrope|toaster|totem pole|unicorn|vending machine|ventriloquist|werewolf|whirlpool|wishing well|yeti""".replace("\n", "|").split("|")
+HARD = """airplane mode|alter ego|ambush|baby shower|backseat driver|bad breath|balancing act|beauty sleep|beginner's luck|big bang
+body language|boredom|brainstorm|bread winner|butterflies in my stomach|cabin fever|catfishing|chain reaction|claustrophobia
+clickbait|cliffhanger|comfort zone|conspiracy theory|copycat|crocodile tears|crowd surfing|cry over spilt milk|dad joke
+diet starts tomorrow|domino effect|double date|dress code|echo|fake news|fashion victim|food coma|free fall|friend zone
+ghosting|glass ceiling|group chat|growing pains|guilty pleasure|happy hour|heartbreak|hitchhiking|hot potato|housewarming
+imaginary friend|impulse buy|inflation|internet troll|invisible|jackpot|karaoke night|kill two birds with one stone|last minute
+laughing gas|let the cat out of the bag|lie detector|long distance|lost in translation|love at first sight|lucky charm
+mansplaining|marriage counselling|mind reader|mirage|monday morning|muscle memory|new year's resolution|out of office|overthinking
+parallel universe|parking ticket|party pooper|peer pressure|photographic memory|pickup line|power cut|power nap|quarantine
+reincarnation|road rage|rock bottom|rush hour|second hand|secret admirer|sibling rivalry|silent treatment|small talk
+smell a rat|snowball effect|social media|stalemate|sugar rush|survival of the fittest|tip of the iceberg|tongue twister
+two left feet|under the weather|walk of shame|when pigs fly|white lie|wingman|zoom call""".replace("\n", "|").split("|")
 
 LEVELS = {"Easy": EASY, "Medium": MEDIUM, "Hard": HARD}
 MIX = {"easy": ("Easy",) * 3, "mixed": ("Easy", "Medium", "Hard"), "hard": ("Hard",) * 3}

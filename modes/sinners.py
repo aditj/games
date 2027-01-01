@@ -172,13 +172,15 @@ The Devil is taking notes.
 DEVIL = 2        # coins he flips, each one counted as an answer
 
 
-def bands(n):
+def bands(n, devil=DEVIL):
     """The bets for n people plus the Devil: (least, most) yeses.
 
     Both ends are wide enough that even someone who knows their own answer can't work out everyone else's:
     the only yes in "2 or fewer" can't tell whether another friend said yes too.
     """
-    top = n + DEVIL
+    if not devil:
+        return [(k, k) for k in range(n + 1)]       # exact count: bet on any number from nobody to everyone
+    top = n + devil
     return [(0, 2)] + [(k, k) for k in range(3, top - 2)] + [(top - 2, top)]
 
 
@@ -190,7 +192,7 @@ def label(band, n):
 class Sinners(Mode):
     id, icon, name, tag = "sinners", "😈", "Room Full of Sinners", "Confess secretly, bet loudly"
     how = ("Answer each \"have you ever\" in secret, then bet on how many people said yes. "
-           "The Devil flips two coins and answers too, so nobody can prove it was you.")
+           "Turn on the Devil's coins in settings and he adds random answers, so nobody can prove it was you.")
     order = 80
     best = (4, 8)
     steps = ["Answer in secret, yes or no", "Bet how many said yes", "Own up, or blame the Devil"]
@@ -199,6 +201,7 @@ class Sinners(Mode):
     min_players = 3
     SETTINGS = (HEAT,
                 setting("rounds", "Confessions", (5, 8, 12), 8),
+                setting("devil", "Devil's random coins added to the count", (0, 1, 2), 0),
                 setting("think", "Time to answer and bet", (15, 25, 40), 25, "s"),
                 setting("own", "Own up for story time", (True, False), True),
                 setting("last", "Last one counts double", (True, False), True))
@@ -207,7 +210,6 @@ class Sinners(Mode):
     def __init__(self, room, players, seed=None):
         super().__init__(room, players, seed)
         self.qs = deal(self.rng, HAVE_YOU_EVER, self.opt["heat"], self.opt["rounds"], self.seen)
-        self.bands = bands(len(self.ps))
         self.round = -1
         self.begin()
 
@@ -219,6 +221,10 @@ class Sinners(Mode):
     def begin(self):
         self.round += 1
         self.answers, self.bets, self.gain, self.owned = {}, {}, {}, []
+        self.skipped = set()        # chose "let the Devil answer for me"; no answer at all counts as no
+        # Only people in the room count; someone who dropped off must not add a hidden coin flip.
+        self.n = max(len(self.here()), self.min_players)
+        self.bands = bands(self.n, self.opt["devil"])
         self.hit = None
         self.remark = ""
         self.go("confess", self.opt["think"])
@@ -259,8 +265,14 @@ class Sinners(Mode):
 
     def count(self):
         """Only the winning bet survives this. Who said what is thrown away."""
-        yes = sum(self.rng.randrange(2) for _ in range(DEVIL)) + sum(
-            self.answers[p.id] if p.id in self.answers else self.rng.randrange(2) for p in self.ps)
+        voters = [p for p in self.ps if p.id in self.answers or p.id in self.skipped or p.connected][:self.n]
+        devil = sum(self.rng.randrange(2) for _ in range(self.opt["devil"]))
+        real = sum(self.answers.get(p.id, 0) for p in voters if p.id not in self.skipped)
+        skips = sum(self.rng.randrange(2) for p in voters if p.id in self.skipped)
+        yes = devil + real + skips
+        print(f"  sinners round {self.round + 1}: {len(voters)} counted, {len(self.answers)} answered, "
+              f"{real} real yes + {skips} from skips + {devil} Devil = {yes}", flush=True)
+        self.skipped = set()
         self.answers = {}
         self.secret = next(i for i, (a, b) in enumerate(self.bands) if a <= yes <= b)
 
@@ -278,8 +290,10 @@ class Sinners(Mode):
         if self.phase == "confess" and kind == "answer":
             if d["v"] == "yes" or d["v"] == "no":
                 self.answers[p.id] = int(d["v"] == "yes")
+                self.skipped.discard(p.id)
             elif d["v"] == "skip":
                 self.answers.pop(p.id, None)
+                self.skipped.add(p.id)
             else:
                 return
             self.mark(p)
@@ -311,9 +325,9 @@ class Sinners(Mode):
     def screen(self):
         out = {"phase": self.phase, "timer": max(0, round(self.timer)), "wait": [p.id for p in self.waiting()],
                "q": self.qs[self.round], "heat": LEVEL[self.qs[self.round]], "round": self.round + 1,
-               "rounds": len(self.qs), "double": self.double, "people": len(self.ps), "devil": DEVIL, "hush": self.hush}
+               "rounds": len(self.qs), "double": self.double, "people": self.n, "devil": self.opt["devil"], "hush": self.hush}
         if self.phase != "confess":
-            out["bets"] = [label(b, len(self.ps)) for b in self.bands]
+            out["bets"] = [label(b, self.n) for b in self.bands]
         if self.phase == "reveal":
             a, b = self.bands[self.hit]
             out.update(hit=self.hit, least=a, most=b, remark=self.remark, owned=list(self.owned), own=self.opt["own"],
@@ -324,11 +338,11 @@ class Sinners(Mode):
         # Never echoes a person's own answer: friends look over shoulders.
         out = {"phase": self.phase, "timer": max(0, round(self.timer)), "q": self.qs[self.round],
                "round": self.round + 1, "rounds": len(self.qs), "double": self.double,
-               "done": p.id in self.done, "score": self.scores[p.id], "hush": self.hush}
+               "done": p.id in self.done, "score": self.scores[p.id], "hush": self.hush, "devil": self.opt["devil"]}
         if self.phase == "bet":
             i, all_in = self.bets.get(p.id, (None, False))
-            out.update(bets=[label(b, len(self.ps)) for b in self.bands], bet=i, all=all_in)
+            out.update(bets=[label(b, self.n) for b in self.bands], bet=i, all=all_in)
         elif self.phase == "reveal" and not self.hush:
-            out.update(hit=label(self.bands[self.hit], len(self.ps)), gain=self.gain.get(p.id, 0),
+            out.update(hit=label(self.bands[self.hit], self.n), gain=self.gain.get(p.id, 0),
                        own=self.opt["own"], owned=p.id in self.owned)
         return out

@@ -153,7 +153,7 @@ export function iceScene(cv, {tone, hiss, calm}) {
       const age = (now() - (joined.get(p.id) ?? -9999)) / 1000, drop = age < .5 ? (1 - ease.out(age / .5)) * -520 : 0, land = age > .45 && age < .75 ? .22 * (1 - (age - .45) / .3) : 0, c = (T * .55 + i * .37) % 4, hop = !calm && p.on && c < .35 ? Math.sin(c / .35 * Math.PI) * 30 : 0;
       pal(g, x, y + drop - hop, r, p.c, {t: T, seed: p.id, yaw: 1.571 + Math.sin(T * .6 + i * 2) * .5, mood: !p.on ? 'sleepy' : hop > 2 || age < 2 ? 'happy' : 'ok', wave: p.on && ((T * .4 + i * .61) % 3 < .8 || age < 2) ? 1 : 0, squash: land || Math.sin(T * 2.4 + i) * .015, hat: 'scarf', a: p.on ? 1 : .55, look: [Math.sin(T * .8 + i), 0]});
     }
-    for (const {p, x, y} of spots) label(p.n, x, y - r * 2.42 - (n > 6 && i >= front && i % 2 ? 40 : 0), n > 6 ? 38 : 42, p.on ? '#ffffff' : '#a9c4d0');
+    for (const {p, i, x, y} of spots) label(p.n, x, y - r * 2.42 - (n > 6 && i >= front && i % 2 ? 40 : 0), n > 6 ? 38 : 42, p.on ? '#ffffff' : '#a9c4d0');
   }
   const now = () => performance.now();
   requestAnimationFrame(frame);
